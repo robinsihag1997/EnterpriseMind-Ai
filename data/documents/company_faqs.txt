@@ -1,0 +1,27 @@
+Company FAQs
+
+NexaCore Technologies Pvt. Ltd.
+
+Synthetic demonstration data. Fictional company and policies; not legal or employment advice.
+
+Policy ID NC-CORP-FAQ-012 | Version 1.0 | Effective 2026-04-01 | Owner People Operations
+
+S1 Leave year and workweek
+
+The leave year runs from 1 April to 31 March; the standard workweek is Monday to Friday. Regular full-time employees receive 18 earned leave days per full leave year, accrued monthly. Up to 6 unused earned days carry forward and must be used by 30 June. See leave_policy.pdf (NC-HR-LEAVE-002) for eligibility and approvals.
+
+S2 Hybrid work and internet
+
+Standard hybrid work allows up to 2 remote days per calendar week for confirmed regular full-time employees in hybrid-eligible roles, with manager approval. Eligible internet reimbursement is actual cost up to INR 1,000 per calendar month, not a flat payment. See work_from_home_policy.docx (NC-HR-WFH-003) and reimbursement_policy.docx (NC-FIN-REIM-006).
+
+S3 Travel versus routine claims
+
+Travel claims are due within 15 calendar days after the trip ends. Non-travel claims are due within 30 calendar days of the expense date. Travel approval and caps are in travel_policy.pdf (NC-FIN-TRV-005); submission and exceptions are in reimbursement_policy.docx (NC-FIN-REIM-006).
+
+S4 Benefits and growth
+
+Regular full-time health cover starts at joining, including probation. Learning reimbursement starts after confirmation and is capped at INR 12,000 per financial year. Promotion eligibility is not a guarantee. Consult employee_benefits.pdf (NC-HR-BEN-007) and promotion_policy.docx (NC-HR-PROM-009) for the separate eligibility rules.
+
+S5 Where to ask and what is absent
+
+Ask People Operations about employment, Finance about claims and the IT Service Desk about access. Policies are synthetic examples with effective date 2026-04-01 and version 1.0. This corpus does not contain individual salaries, current ticket status, administrator credentials, a dated holiday calendar or international travel allowance rates. Do not infer these facts from a related policy.

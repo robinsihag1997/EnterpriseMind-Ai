@@ -1,0 +1,48 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.*
+.aws/
+# Python and tooling
+.venv/
+venv/
+.venv-eval/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+coverage.xml
+# Generated content; raw fictional sample data and curated examples stay trackable
+tmp/
+temp/
+data/processed/
+data/indexes/
+data/workspaces/
+outputs/
+*.log
+~$*
+# Local model weights
+models/
+# Editors and OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+# Protected held-out evaluation records and outputs (Module 8). Never commit or publish.
+# The boundary notice stays trackable; the records do not.
+data/evaluation/held_out/*
+!data/evaluation/held_out/AGENTS.md
+data/evaluation/test_dataset.json
+outputs/evaluation/held_out/

@@ -1,0 +1,80 @@
+{
+  "dataset_version": "1.0",
+  "company": "NexaCore Technologies Pvt. Ltd.",
+  "effective_date": "2026-04-01",
+  "synthetic": true,
+  "documents": [
+    {
+      "filename": "employee_handbook.pdf",
+      "policy_id": "NC-HR-001",
+      "bytes": 3089,
+      "sha256": "47a4f78857d16f99087fa62954e71dfd7b06c868699f2e2857d679ccac65ab1d"
+    },
+    {
+      "filename": "leave_policy.pdf",
+      "policy_id": "NC-HR-LEAVE-002",
+      "bytes": 3096,
+      "sha256": "79f24263e404f43262d0a74f11245f01f64c2e9cd1e6b829692a66300636eacc"
+    },
+    {
+      "filename": "work_from_home_policy.docx",
+      "policy_id": "NC-HR-WFH-003",
+      "bytes": 37874,
+      "sha256": "853aacab08fa0c8ef8b4d3d5f50e03402f2701f5516e2c3876643702a13848bd"
+    },
+    {
+      "filename": "it_security_policy.pdf",
+      "policy_id": "NC-IT-SEC-004",
+      "bytes": 3132,
+      "sha256": "5fb942fe8ebd4ddee9ff6edd3d91959410133b770bd3f50ce8585a15ca3045b2"
+    },
+    {
+      "filename": "travel_policy.pdf",
+      "policy_id": "NC-FIN-TRV-005",
+      "bytes": 3128,
+      "sha256": "d8d4b384d96fc3b5360892eff9ffadc15c2f176b5c088f42c202f3f6d1d2ddb4"
+    },
+    {
+      "filename": "reimbursement_policy.docx",
+      "policy_id": "NC-FIN-REIM-006",
+      "bytes": 37796,
+      "sha256": "e4af154780a97364e30fa023f88b0828d777040fbdd5bf2cb0b99ba4e541a918"
+    },
+    {
+      "filename": "employee_benefits.pdf",
+      "policy_id": "NC-HR-BEN-007",
+      "bytes": 3107,
+      "sha256": "9cb510a9f2b982ca21bf0e9693303466789bc14d6325f0b5373ecc7fa2044228"
+    },
+    {
+      "filename": "code_of_conduct.docx",
+      "policy_id": "NC-ETH-008",
+      "bytes": 37855,
+      "sha256": "c2d7843dae72dc80a374d3cdb561806931852cd3508a1da5278321699f441cf8"
+    },
+    {
+      "filename": "promotion_policy.docx",
+      "policy_id": "NC-HR-PROM-009",
+      "bytes": 37706,
+      "sha256": "0e8cb8a880a6d034398454b056e1a0b4e57a34b3fbf76676a503854657828993"
+    },
+    {
+      "filename": "onboarding_guide.docx",
+      "policy_id": "NC-HR-ONB-010",
+      "bytes": 37768,
+      "sha256": "8265308cca924d3989671d4ca89f5a97d2b707298cc377e34e0fe06833996114"
+    },
+    {
+      "filename": "it_support_guide.txt",
+      "policy_id": "NC-IT-SUP-011",
+      "bytes": 2090,
+      "sha256": "62dbd47c97c4909ca0361f8f84cc464edccb4a0e9acbadd5c528cf6090bacb43"
+    },
+    {
+      "filename": "company_faqs.txt",
+      "policy_id": "NC-CORP-FAQ-012",
+      "bytes": 2078,
+      "sha256": "fa3a088160cba560b1f6e26579fe572e41fafebaf2423965459147c3dd46c12a"
+    }
+  ]
+}

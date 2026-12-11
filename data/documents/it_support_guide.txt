@@ -1,0 +1,27 @@
+IT Support Guide
+
+NexaCore Technologies Pvt. Ltd.
+
+Synthetic demonstration data. Fictional company and policies; not legal or employment advice.
+
+Policy ID NC-IT-SUP-011 | Version 1.0 | Effective 2026-04-01 | Owner IT Service Desk
+
+S1 Contact and hours
+
+Email helpdesk@nexacore.example or use the Service Desk Portal for routine support. Standard desk hours are Monday to Friday, 09:00 to 18:00 IST, excluding published company holidays. This fictional address is not a working support service. Security incidents have a separate reporting path in it_security_policy.pdf (NC-IT-SEC-004).
+
+S2 Priority P1
+
+P1 means a company-wide outage of a production service or a suspected active security breach. The acknowledgement target is 30 minutes, 24 hours a day including weekends. Use the Service Desk Portal emergency option. This target is a first response, not a promise to restore service within 30 minutes. Report security incidents separately within 1 hour of discovery.
+
+S3 Priorities P2 and P3
+
+P2 means one employee cannot work and has no workaround; acknowledgement is targeted within 4 desk working hours. P3 means a general request or an issue with a workaround; acknowledgement is targeted within 1 working day during standard desk hours. Neither priority has a guaranteed resolution time in this guide.
+
+S4 VPN and account reset
+
+For VPN trouble, check connectivity, restart the approved VPN client and confirm the MFA prompt is genuine. If still blocked, open a ticket with the error code and time; never include passwords or recovery codes. Password resets use the corporate self-service identity portal. IT support will never ask for a password, API key or MFA approval.
+
+S5 Ticket information and limits
+
+Include the affected service, device asset tag, time of failure and a redacted error screenshot in a ticket. Do not attach customer data or secrets. A lost laptop must be reported to security@nexacore.example within 1 hour under it_security_policy.pdf (NC-IT-SEC-004). The guide does not contain live ticket status, administrator credentials or tools to execute commands.

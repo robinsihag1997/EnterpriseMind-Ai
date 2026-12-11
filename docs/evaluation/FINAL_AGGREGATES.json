@@ -1,0 +1,5176 @@
+{
+  "freeze_fingerprint": "404d94002b05b4e43fc08c0385aca7b1cd67aaa99b45607bd343f8f950a02c52",
+  "approved_manifest_sha256": "4f0a296baad62ec815fcc8c7285eccc9b5d7c546c24dc28d28ef1aebdaf60d6e",
+  "postprocessor_sha256": "23efefce53263d82113e4f393a6388150473ebda0860963efdf3901d5ce95d89",
+  "phases": {
+    "execute": {
+      "status": "complete",
+      "records": 60,
+      "executions_sha256": "d35b5282183d027091dea3348e3ad40708becab6fbb1cfd8288b5103a7bae647"
+    },
+    "judge": {
+      "status": "complete",
+      "expected": 60,
+      "records": 60,
+      "missing": 0,
+      "evaluator_failed": 0
+    },
+    "ragas": {
+      "status": "complete",
+      "expected": 184,
+      "records": 184,
+      "scored": 184,
+      "evaluator_failed": 0,
+      "missing": 0
+    },
+    "report": {
+      "status": "complete",
+      "generated_at": "2026-12-09T11:41:32.045322+00:00"
+    }
+  },
+  "views": {
+    "primary_20": {
+      "baseline": {
+        "cases": 20,
+        "planned_cases": 20,
+        "executed_cases": 20,
+        "not_executed_cases": 0,
+        "correct_complete": 10,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 22,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 10,
+          "false_abstention": 5,
+          "partially_correct": 3
+        },
+        "end_to_end_score": {
+          "count": 20,
+          "missing": 0,
+          "mean": 0.675
+        },
+        "end_to_end_success": {
+          "numerator": 12,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.6
+        },
+        "end_to_end_success_planned": {
+          "numerator": 12,
+          "planned": 20,
+          "scored": 20,
+          "missing": 0,
+          "value_planned": 0.6,
+          "value_scored": 0.6
+        },
+        "answered_correct_complete": {
+          "numerator": 10,
+          "denominator": 13,
+          "missing": 0,
+          "value": 0.7692307692307693
+        },
+        "answered_at_least_partial": {
+          "numerator": 13,
+          "denominator": 13,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 5,
+          "denominator": 18,
+          "missing": 0,
+          "value": 0.2777777777777778
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 5,
+          "unsupported_answers": 0,
+          "answered_answerable": 13,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.2857142857142857,
+          "abstention_recall": 1.0,
+          "precision_denominator": 7,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 13,
+          "denominator": 13,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 13,
+          "missing": 0,
+          "mean": 0.8589743589743589
+        },
+        "reference_number_recall": {
+          "count": 12,
+          "missing": 1,
+          "mean": 0.8333333333333334
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8472222222222222
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8564814814814814
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9722222222222222
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8472222222222222
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8472222222222222
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.1111111111111111
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            }
+          },
+          "final_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.9166666666666666
+          },
+          "admitted_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.8981481481481483
+          },
+          "cited_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.6481481481481481
+          },
+          "source_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.9722222222222222
+          },
+          "multi_source_coverage": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.75
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 13,
+            "denominator": 13,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 13,
+            "missing": 0,
+            "mean": 0.9615384615384616
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 7,
+            "scored": 13,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 13,
+            "missing": 0,
+            "mean": 1.0,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 7,
+              "scored": 13,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 13,
+            "missing": 0,
+            "mean": 0.8019604644024665,
+            "median": 0.7852330930401862,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 7,
+              "scored": 13,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.7548611110553183,
+            "median": 0.9999999999,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 18,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.8703703703703703,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 18,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 22,
+            "missing": 0,
+            "mean": 4.636319565840743e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 8.999486453831196e-07
+          },
+          "rewrite": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.4097189499880187,
+            "median": 0.4097189499880187,
+            "p95": 0.4145583999925293
+          },
+          "retrieval": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.020452904544072226,
+            "median": 0.019576049991883337,
+            "p95": 0.023309300013352185
+          },
+          "retrieval_semantic": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.014962036368987438,
+            "median": 0.013843700027791783,
+            "p95": 0.01719390001380816
+          },
+          "retrieval_keyword": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "retrieval_fusion": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "retrieval_rerank": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "context": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.0010495500041129576,
+            "median": 0.0009205000242218375,
+            "p95": 0.0016976000042632222
+          },
+          "generation": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.0560724818258842,
+            "median": 0.950790999981109,
+            "p95": 1.8085394000518136
+          },
+          "validation": {
+            "count": 22,
+            "missing": 0,
+            "mean": 6.570454835045067e-05,
+            "median": 7.53499916754663e-05,
+            "p95": 9.769998723641038e-05
+          },
+          "pipeline_total": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.1151693681895267,
+            "median": 0.9831461000139825,
+            "p95": 1.8302885000011884
+          },
+          "request_elapsed": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.1152043136350007,
+            "median": 0.9831750000012107,
+            "p95": 1.8303253999911249
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 2,
+            "missing": 0,
+            "mean": 536.5,
+            "median": 536.5,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 2,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38.0,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1111.409090909091,
+            "median": 1129.0,
+            "p95": 1159
+          },
+          "answer_output": {
+            "count": 22,
+            "missing": 0,
+            "mean": 109.4090909090909,
+            "median": 94.5,
+            "p95": 200
+          }
+        },
+        "conversational": {
+          "planned": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 2,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 2,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 2
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 2,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 2,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 20,
+        "planned_cases": 20,
+        "executed_cases": 20,
+        "not_executed_cases": 0,
+        "correct_complete": 9,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 22,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 9,
+          "false_abstention": 6,
+          "partially_correct": 3
+        },
+        "end_to_end_score": {
+          "count": 20,
+          "missing": 0,
+          "mean": 0.625
+        },
+        "end_to_end_success": {
+          "numerator": 11,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.55
+        },
+        "end_to_end_success_planned": {
+          "numerator": 11,
+          "planned": 20,
+          "scored": 20,
+          "missing": 0,
+          "value_planned": 0.55,
+          "value_scored": 0.55
+        },
+        "answered_correct_complete": {
+          "numerator": 9,
+          "denominator": 12,
+          "missing": 0,
+          "value": 0.75
+        },
+        "answered_at_least_partial": {
+          "numerator": 12,
+          "denominator": 12,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 6,
+          "denominator": 18,
+          "missing": 0,
+          "value": 0.3333333333333333
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 6,
+          "unsupported_answers": 0,
+          "answered_answerable": 12,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.25,
+          "abstention_recall": 1.0,
+          "precision_denominator": 8,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 12,
+          "denominator": 12,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 12,
+          "missing": 0,
+          "mean": 0.8611111111111112
+        },
+        "reference_number_recall": {
+          "count": 11,
+          "missing": 1,
+          "mean": 0.8484848484848485
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8472222222222222
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8564814814814814
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9722222222222222
+            }
+          },
+          "keyword": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8888888888888888
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7055555555555555
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.21111111111111114
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8611111111111112
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7148148148148148
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            }
+          },
+          "fused": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8055555555555556
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9722222222222222
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.1111111111111111
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            }
+          },
+          "final_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.9166666666666666
+          },
+          "admitted_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.8981481481481483
+          },
+          "cited_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.5925925925925926
+          },
+          "source_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.9166666666666666
+          },
+          "multi_source_coverage": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.75
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 12,
+            "denominator": 12,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 12,
+            "missing": 0,
+            "mean": 0.9097222222222222
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 8,
+            "scored": 12,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 12,
+            "missing": 0,
+            "mean": 0.9722222222222222,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 8,
+              "scored": 12,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 12,
+            "missing": 0,
+            "mean": 0.7973553240921568,
+            "median": 0.8052106345801805,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 8,
+              "scored": 12,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.7546296295706019,
+            "median": 0.9999999999,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 18,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.9722222222222222,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 18,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 22,
+            "missing": 0,
+            "mean": 4.090887325053865e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 8.00006091594696e-07
+          },
+          "rewrite": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.3977434499829542,
+            "median": 0.3977434499829542,
+            "p95": 0.4005829999805428
+          },
+          "retrieval": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.02018358182183213,
+            "median": 0.02012715002638288,
+            "p95": 0.02308459999039769
+          },
+          "retrieval_semantic": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.014486027272968468,
+            "median": 0.014599299960536882,
+            "p95": 0.017547200026456267
+          },
+          "retrieval_keyword": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.00039253182264722204,
+            "median": 0.0003871000080835074,
+            "p95": 0.00046469998778775334
+          },
+          "retrieval_fusion": {
+            "count": 22,
+            "missing": 0,
+            "mean": 7.415908939120445e-05,
+            "median": 7.285000174306333e-05,
+            "p95": 8.159998105838895e-05
+          },
+          "retrieval_rerank": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "context": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.0009542227251751518,
+            "median": 0.0009175500017590821,
+            "p95": 0.0010921999928541481
+          },
+          "generation": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.149602745450631,
+            "median": 0.9096109999809414,
+            "p95": 2.478612000006251
+          },
+          "validation": {
+            "count": 22,
+            "missing": 0,
+            "mean": 6.524545394561507e-05,
+            "median": 6.935000419616699e-05,
+            "p95": 0.00011359999189153314
+          },
+          "pipeline_total": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.2072180590978612,
+            "median": 0.9436647999973502,
+            "p95": 2.499238099961076
+          },
+          "request_elapsed": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.2072506499958267,
+            "median": 0.9437015999865253,
+            "p95": 2.4992700000293553
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 2,
+            "missing": 0,
+            "mean": 536.5,
+            "median": 536.5,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 2,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38.0,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1120.7272727272727,
+            "median": 1127.0,
+            "p95": 1159
+          },
+          "answer_output": {
+            "count": 22,
+            "missing": 0,
+            "mean": 118.72727272727273,
+            "median": 92.5,
+            "p95": 282
+          }
+        },
+        "conversational": {
+          "planned": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 2,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 2,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 2
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 2,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 2,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      },
+      "reranked": {
+        "cases": 20,
+        "planned_cases": 20,
+        "executed_cases": 20,
+        "not_executed_cases": 0,
+        "correct_complete": 10,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 22,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 10,
+          "false_abstention": 5,
+          "partially_correct": 3
+        },
+        "end_to_end_score": {
+          "count": 20,
+          "missing": 0,
+          "mean": 0.675
+        },
+        "end_to_end_success": {
+          "numerator": 12,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.6
+        },
+        "end_to_end_success_planned": {
+          "numerator": 12,
+          "planned": 20,
+          "scored": 20,
+          "missing": 0,
+          "value_planned": 0.6,
+          "value_scored": 0.6
+        },
+        "answered_correct_complete": {
+          "numerator": 10,
+          "denominator": 13,
+          "missing": 0,
+          "value": 0.7692307692307693
+        },
+        "answered_at_least_partial": {
+          "numerator": 13,
+          "denominator": 13,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 5,
+          "denominator": 18,
+          "missing": 0,
+          "value": 0.2777777777777778
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 5,
+          "unsupported_answers": 0,
+          "answered_answerable": 13,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.2857142857142857,
+          "abstention_recall": 1.0,
+          "precision_denominator": 7,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 13,
+          "denominator": 13,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 13,
+          "missing": 0,
+          "mean": 0.7948717948717949
+        },
+        "reference_number_recall": {
+          "count": 12,
+          "missing": 1,
+          "mean": 0.8333333333333334
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 20,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8472222222222222
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8564814814814814
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9722222222222222
+            }
+          },
+          "keyword": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8888888888888888
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7055555555555555
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.21111111111111114
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8611111111111112
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7148148148148148
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            }
+          },
+          "fused": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.2222222222222222
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9166666666666666
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8055555555555556
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.11666666666666667
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9722222222222222
+            }
+          },
+          "reranked": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.21111111111111114
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8981481481481483
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8042328042328042
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.12222222222222223
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.21111111111111114
+            },
+            "recall@5": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8981481481481483
+            },
+            "hit_rate@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "mrr@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.7962962962962963
+            },
+            "precision@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.10555555555555557
+            },
+            "recall@10": {
+              "count": 18,
+              "missing": 0,
+              "mean": 0.8981481481481483
+            }
+          },
+          "final_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.8981481481481483
+          },
+          "admitted_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.8981481481481483
+          },
+          "cited_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.5925925925925926
+          },
+          "source_coverage": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.9722222222222222
+          },
+          "multi_source_coverage": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.75
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 13,
+            "denominator": 13,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 13,
+            "missing": 0,
+            "mean": 0.9358974358974359
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 7,
+            "scored": 13,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 13,
+            "missing": 0,
+            "mean": 0.9743589743589743,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 7,
+              "scored": 13,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 13,
+            "missing": 0,
+            "mean": 0.8016704789076219,
+            "median": 0.7852330930401862,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 7,
+              "scored": 13,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.7101851851347839,
+            "median": 0.9583333332680555,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 18,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.8564814814814814,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 18,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 22,
+            "missing": 0,
+            "mean": 4.6363460238684306e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 9.00006853044033e-07
+          },
+          "rewrite": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.40668275000643916,
+            "median": 0.40668275000643916,
+            "p95": 0.41779790003784
+          },
+          "retrieval": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.07728961818396453,
+            "median": 0.07681770002818666,
+            "p95": 0.09196699998574331
+          },
+          "retrieval_semantic": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.014172877272358164,
+            "median": 0.01434489997336641,
+            "p95": 0.017055800009984523
+          },
+          "retrieval_keyword": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.00040846363514323127,
+            "median": 0.0003936499997507781,
+            "p95": 0.000492399965878576
+          },
+          "retrieval_fusion": {
+            "count": 22,
+            "missing": 0,
+            "mean": 8.094545972364193e-05,
+            "median": 7.374997949227691e-05,
+            "p95": 8.839997462928295e-05
+          },
+          "retrieval_rerank": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.05721684090729633,
+            "median": 0.05609989998629317,
+            "p95": 0.06855919997906312
+          },
+          "context": {
+            "count": 22,
+            "missing": 0,
+            "mean": 0.0011685909094839271,
+            "median": 0.0011605000181589276,
+            "p95": 0.0014290999970398843
+          },
+          "generation": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.0675923590871124,
+            "median": 0.9393408999894746,
+            "p95": 2.348838599980809
+          },
+          "validation": {
+            "count": 22,
+            "missing": 0,
+            "mean": 6.84727247889069e-05,
+            "median": 7.390000973828137e-05,
+            "p95": 0.00010869995458051562
+          },
+          "pipeline_total": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.1833659772687084,
+            "median": 1.0225217499828432,
+            "p95": 2.415590799995698
+          },
+          "request_elapsed": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1.1834014954511076,
+            "median": 1.0225503999972716,
+            "p95": 2.4156333000282757
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 2,
+            "missing": 0,
+            "mean": 536.5,
+            "median": 536.5,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 2,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38.0,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 22,
+            "missing": 0,
+            "mean": 1110.3181818181818,
+            "median": 1126.0,
+            "p95": 1162
+          },
+          "answer_output": {
+            "count": 22,
+            "missing": 0,
+            "mean": 110.04545454545455,
+            "median": 94.5,
+            "p95": 260
+          }
+        },
+        "conversational": {
+          "planned": 2,
+          "executed": 2,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 2,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 2,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 2
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 2,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 2,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 2,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 2,
+            "scored": 2,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      }
+    },
+    "strict_16": {
+      "baseline": {
+        "cases": 16,
+        "planned_cases": 16,
+        "executed_cases": 16,
+        "not_executed_cases": 0,
+        "correct_complete": 8,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 17,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 8,
+          "false_abstention": 4,
+          "partially_correct": 2
+        },
+        "end_to_end_score": {
+          "count": 16,
+          "missing": 0,
+          "mean": 0.6875
+        },
+        "end_to_end_success": {
+          "numerator": 10,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.625
+        },
+        "end_to_end_success_planned": {
+          "numerator": 10,
+          "planned": 16,
+          "scored": 16,
+          "missing": 0,
+          "value_planned": 0.625,
+          "value_scored": 0.625
+        },
+        "answered_correct_complete": {
+          "numerator": 8,
+          "denominator": 10,
+          "missing": 0,
+          "value": 0.8
+        },
+        "answered_at_least_partial": {
+          "numerator": 10,
+          "denominator": 10,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 4,
+          "denominator": 14,
+          "missing": 0,
+          "value": 0.2857142857142857
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 4,
+          "unsupported_answers": 0,
+          "answered_answerable": 10,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.3333333333333333,
+          "abstention_recall": 1.0,
+          "precision_denominator": 6,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 10,
+          "denominator": 10,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 10,
+          "missing": 0,
+          "mean": 0.8833333333333334
+        },
+        "reference_number_recall": {
+          "count": 9,
+          "missing": 1,
+          "mean": 0.8518518518518519
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8571428571428571
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.869047619047619
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.12142857142857144
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8571428571428571
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8571428571428571
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.1142857142857143
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            }
+          },
+          "final_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9285714285714286
+          },
+          "admitted_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9047619047619048
+          },
+          "cited_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.6547619047619048
+          },
+          "source_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "multi_source_coverage": {
+            "count": 1,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 10,
+            "denominator": 10,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 10,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 6,
+            "scored": 10,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 10,
+            "missing": 0,
+            "mean": 1.0,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 6,
+              "scored": 10,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.8385100666314742,
+            "median": 0.8273011656565519,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 6,
+              "scored": 10,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.7383928570907664,
+            "median": 0.9999999999,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 14,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9285714285714286,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 14,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 17,
+            "missing": 0,
+            "mean": 4.999969592865776e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 1.200009137392044e-06
+          },
+          "rewrite": {
+            "count": 1,
+            "missing": 0,
+            "mean": 0.40487949998350814,
+            "median": 0.40487949998350814,
+            "p95": 0.40487949998350814
+          },
+          "retrieval": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.02078171176425017,
+            "median": 0.019391899986658245,
+            "p95": 0.05028250004397705
+          },
+          "retrieval_semantic": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.015243729418965386,
+            "median": 0.01423240004805848,
+            "p95": 0.04266599996481091
+          },
+          "retrieval_keyword": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "retrieval_fusion": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "retrieval_rerank": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "context": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.0010780588251209872,
+            "median": 0.0009191000135615468,
+            "p95": 0.0018819000106304884
+          },
+          "generation": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.0526027941240874,
+            "median": 0.9432101999991573,
+            "p95": 2.2461822000332177
+          },
+          "validation": {
+            "count": 17,
+            "missing": 0,
+            "mean": 6.59411821021315e-05,
+            "median": 7.139996159821749e-05,
+            "p95": 0.00010830000974237919
+          },
+          "pipeline_total": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.09861944118679,
+            "median": 0.9677912999759428,
+            "p95": 2.2630569000029936
+          },
+          "request_elapsed": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.0986552352893768,
+            "median": 0.967828799970448,
+            "p95": 2.263094900001306
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 1,
+            "missing": 0,
+            "mean": 540.0,
+            "median": 540,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 1,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1102.4705882352941,
+            "median": 1122,
+            "p95": 1159
+          },
+          "answer_output": {
+            "count": 17,
+            "missing": 0,
+            "mean": 109.52941176470588,
+            "median": 93,
+            "p95": 262
+          }
+        },
+        "conversational": {
+          "planned": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 1,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 1,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 1
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 16,
+        "planned_cases": 16,
+        "executed_cases": 16,
+        "not_executed_cases": 0,
+        "correct_complete": 7,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 17,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 7,
+          "false_abstention": 5,
+          "partially_correct": 2
+        },
+        "end_to_end_score": {
+          "count": 16,
+          "missing": 0,
+          "mean": 0.625
+        },
+        "end_to_end_success": {
+          "numerator": 9,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.5625
+        },
+        "end_to_end_success_planned": {
+          "numerator": 9,
+          "planned": 16,
+          "scored": 16,
+          "missing": 0,
+          "value_planned": 0.5625,
+          "value_scored": 0.5625
+        },
+        "answered_correct_complete": {
+          "numerator": 7,
+          "denominator": 9,
+          "missing": 0,
+          "value": 0.7777777777777778
+        },
+        "answered_at_least_partial": {
+          "numerator": 9,
+          "denominator": 9,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 5,
+          "denominator": 14,
+          "missing": 0,
+          "value": 0.35714285714285715
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 5,
+          "unsupported_answers": 0,
+          "answered_answerable": 9,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.2857142857142857,
+          "abstention_recall": 1.0,
+          "precision_denominator": 7,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 9,
+          "denominator": 9,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 9,
+          "missing": 0,
+          "mean": 0.8703703703703703
+        },
+        "reference_number_recall": {
+          "count": 8,
+          "missing": 1,
+          "mean": 0.875
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8571428571428571
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.869047619047619
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.12142857142857144
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "keyword": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7285714285714285
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7285714285714285
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.1142857142857143
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            }
+          },
+          "fused": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7738095238095238
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7857142857142857
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.12142857142857144
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7738095238095238
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7738095238095238
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.1142857142857143
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            }
+          },
+          "final_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9285714285714286
+          },
+          "admitted_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9047619047619048
+          },
+          "cited_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.5833333333333333
+          },
+          "source_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9285714285714286
+          },
+          "multi_source_coverage": {
+            "count": 1,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 9,
+            "denominator": 9,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 9,
+            "missing": 0,
+            "mean": 0.9351851851851851
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 7,
+            "scored": 9,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 9,
+            "missing": 0,
+            "mean": 0.9629629629629629,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 7,
+              "scored": 9,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 9,
+            "missing": 0,
+            "mean": 0.8364309464653955,
+            "median": 0.8256443437599484,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 7,
+              "scored": 9,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.7321428570877976,
+            "median": 0.9999999999,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 14,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9642857142857143,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 14,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 17,
+            "missing": 0,
+            "mean": 4.058785955695545e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 8.00006091594696e-07
+          },
+          "rewrite": {
+            "count": 1,
+            "missing": 0,
+            "mean": 0.4005829999805428,
+            "median": 0.4005829999805428,
+            "p95": 0.4005829999805428
+          },
+          "retrieval": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.020061105883488542,
+            "median": 0.01988610002445057,
+            "p95": 0.02420800004620105
+          },
+          "retrieval_semantic": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.01435489410890595,
+            "median": 0.014557299960870296,
+            "p95": 0.018325300014112145
+          },
+          "retrieval_keyword": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.00039081765434649936,
+            "median": 0.0003809999907389283,
+            "p95": 0.0004817000008188188
+          },
+          "retrieval_fusion": {
+            "count": 17,
+            "missing": 0,
+            "mean": 7.49411718810306e-05,
+            "median": 7.300003198906779e-05,
+            "p95": 9.169999975711107e-05
+          },
+          "retrieval_rerank": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "context": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.0009648235247689573,
+            "median": 0.000916499993763864,
+            "p95": 0.0014004000113345683
+          },
+          "generation": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.1888771705836167,
+            "median": 0.9087865999899805,
+            "p95": 3.3424176999833435
+          },
+          "validation": {
+            "count": 17,
+            "missing": 0,
+            "mean": 6.297647076494554e-05,
+            "median": 6.699998630210757e-05,
+            "p95": 0.00011359999189153314
+          },
+          "pipeline_total": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.2337654470637276,
+            "median": 0.9327545000123791,
+            "p95": 3.3633257999899797
+          },
+          "request_elapsed": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.23379829999484,
+            "median": 0.9327829999965616,
+            "p95": 3.363358500006143
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 1,
+            "missing": 0,
+            "mean": 540.0,
+            "median": 540,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 1,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1114.2941176470588,
+            "median": 1126,
+            "p95": 1159
+          },
+          "answer_output": {
+            "count": 17,
+            "missing": 0,
+            "mean": 124.05882352941177,
+            "median": 92,
+            "p95": 378
+          }
+        },
+        "conversational": {
+          "planned": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 1,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 1,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 1
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      },
+      "reranked": {
+        "cases": 16,
+        "planned_cases": 16,
+        "executed_cases": 16,
+        "not_executed_cases": 0,
+        "correct_complete": 8,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 17,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 8,
+          "false_abstention": 4,
+          "partially_correct": 2
+        },
+        "end_to_end_score": {
+          "count": 16,
+          "missing": 0,
+          "mean": 0.6875
+        },
+        "end_to_end_success": {
+          "numerator": 10,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.625
+        },
+        "end_to_end_success_planned": {
+          "numerator": 10,
+          "planned": 16,
+          "scored": 16,
+          "missing": 0,
+          "value_planned": 0.625,
+          "value_scored": 0.625
+        },
+        "answered_correct_complete": {
+          "numerator": 8,
+          "denominator": 10,
+          "missing": 0,
+          "value": 0.8
+        },
+        "answered_at_least_partial": {
+          "numerator": 10,
+          "denominator": 10,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 4,
+          "denominator": 14,
+          "missing": 0,
+          "value": 0.2857142857142857
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 4,
+          "unsupported_answers": 0,
+          "answered_answerable": 10,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.3333333333333333,
+          "abstention_recall": 1.0,
+          "precision_denominator": 6,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 10,
+          "denominator": 10,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 10,
+          "missing": 0,
+          "mean": 0.8333333333333334
+        },
+        "reference_number_recall": {
+          "count": 9,
+          "missing": 1,
+          "mean": 0.8518518518518519
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 16,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8571428571428571
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.869047619047619
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.12142857142857144
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "keyword": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7285714285714285
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7285714285714285
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.1142857142857143
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            }
+          },
+          "fused": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7738095238095238
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9285714285714286
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.7857142857142857
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.12142857142857144
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "reranked": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8095238095238095
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9761904761904762
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8095238095238095
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.12142857142857144
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8095238095238095
+            },
+            "precision@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.2285714285714286
+            },
+            "recall@5": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9761904761904762
+            },
+            "hit_rate@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.8095238095238095
+            },
+            "precision@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.1142857142857143
+            },
+            "recall@10": {
+              "count": 14,
+              "missing": 0,
+              "mean": 0.9761904761904762
+            }
+          },
+          "final_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9761904761904762
+          },
+          "admitted_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9761904761904762
+          },
+          "cited_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.6547619047619048
+          },
+          "source_coverage": {
+            "count": 14,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "multi_source_coverage": {
+            "count": 1,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 10,
+            "denominator": 10,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.9666666666666666
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 6,
+            "scored": 10,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.9666666666666666,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 6,
+              "scored": 10,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.838133085488176,
+            "median": 0.8254162599400616,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 6,
+              "scored": 10,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.6988095237625794,
+            "median": 0.8749999999638889,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 14,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 14,
+            "missing": 0,
+            "mean": 0.9583333333333333,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 14,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 17,
+            "missing": 0,
+            "mean": 4.764673683573218e-07,
+            "median": 5.00003807246685e-07,
+            "p95": 9.00006853044033e-07
+          },
+          "rewrite": {
+            "count": 1,
+            "missing": 0,
+            "mean": 0.41779790003784,
+            "median": 0.41779790003784,
+            "p95": 0.41779790003784
+          },
+          "retrieval": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.07751299412099316,
+            "median": 0.07690680003724992,
+            "p95": 0.10330489999614656
+          },
+          "retrieval_semantic": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.013949123526211171,
+            "median": 0.014358599961269647,
+            "p95": 0.01864590001059696
+          },
+          "retrieval_keyword": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.00039015882580048023,
+            "median": 0.0003809999907389283,
+            "p95": 0.000492399965878576
+          },
+          "retrieval_fusion": {
+            "count": 17,
+            "missing": 0,
+            "mean": 7.508823524831849e-05,
+            "median": 7.379997987300158e-05,
+            "p95": 8.839997462928295e-05
+          },
+          "retrieval_rerank": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.05765998235438019,
+            "median": 0.05618730001151562,
+            "p95": 0.08577730000251904
+          },
+          "context": {
+            "count": 17,
+            "missing": 0,
+            "mean": 0.001165529411724385,
+            "median": 0.001166400033980608,
+            "p95": 0.0014290999970398843
+          },
+          "generation": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.1084662882323542,
+            "median": 0.9376856000162661,
+            "p95": 2.36113109998405
+          },
+          "validation": {
+            "count": 17,
+            "missing": 0,
+            "mean": 6.901176632655894e-05,
+            "median": 7.350003579631448e-05,
+            "p95": 0.00011109997285529971
+          },
+          "pipeline_total": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.2120483176412937,
+            "median": 1.0111560999648646,
+            "p95": 2.431617800029926
+          },
+          "request_elapsed": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1.212084076466614,
+            "median": 1.0111955999745987,
+            "p95": 2.431651699997019
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 1,
+            "missing": 0,
+            "mean": 540.0,
+            "median": 540,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 1,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 17,
+            "missing": 0,
+            "mean": 1102.1176470588234,
+            "median": 1122,
+            "p95": 1162
+          },
+          "answer_output": {
+            "count": 17,
+            "missing": 0,
+            "mean": 114.82352941176471,
+            "median": 93,
+            "p95": 262
+          }
+        },
+        "conversational": {
+          "planned": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 1,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 1,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 1
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      }
+    },
+    "confirmed_exclusion_17": {
+      "baseline": {
+        "cases": 17,
+        "planned_cases": 17,
+        "executed_cases": 17,
+        "not_executed_cases": 0,
+        "correct_complete": 9,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 18,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 9,
+          "false_abstention": 4,
+          "partially_correct": 2
+        },
+        "end_to_end_score": {
+          "count": 17,
+          "missing": 0,
+          "mean": 0.7058823529411765
+        },
+        "end_to_end_success": {
+          "numerator": 11,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.6470588235294118
+        },
+        "end_to_end_success_planned": {
+          "numerator": 11,
+          "planned": 17,
+          "scored": 17,
+          "missing": 0,
+          "value_planned": 0.6470588235294118,
+          "value_scored": 0.6470588235294118
+        },
+        "answered_correct_complete": {
+          "numerator": 9,
+          "denominator": 11,
+          "missing": 0,
+          "value": 0.8181818181818182
+        },
+        "answered_at_least_partial": {
+          "numerator": 11,
+          "denominator": 11,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 4,
+          "denominator": 15,
+          "missing": 0,
+          "value": 0.26666666666666666
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 4,
+          "unsupported_answers": 0,
+          "answered_answerable": 11,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.3333333333333333,
+          "abstention_recall": 1.0,
+          "precision_denominator": 6,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 11,
+          "denominator": 11,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 11,
+          "missing": 0,
+          "mean": 0.893939393939394
+        },
+        "reference_number_recall": {
+          "count": 10,
+          "missing": 1,
+          "mean": 0.8666666666666666
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8666666666666667
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8777777777777778
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9666666666666667
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8666666666666667
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8666666666666667
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.11333333333333334
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            }
+          },
+          "final_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9
+          },
+          "admitted_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.8777777777777778
+          },
+          "cited_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.6444444444444444
+          },
+          "source_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9666666666666667
+          },
+          "multi_source_coverage": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.75
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 11,
+            "denominator": 11,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 11,
+            "missing": 0,
+            "mean": 1.0
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 6,
+            "scored": 11,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 11,
+            "missing": 0,
+            "mean": 1.0,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 6,
+              "scored": 11,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 11,
+            "missing": 0,
+            "mean": 0.8265986097215664,
+            "median": 0.8256443437599484,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 6,
+              "scored": 11,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.7558333332813819,
+            "median": 0.9999999999,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 15,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9111111111111111,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 15,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 18,
+            "missing": 0,
+            "mean": 4.999941059698662e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 1.200009137392044e-06
+          },
+          "rewrite": {
+            "count": 1,
+            "missing": 0,
+            "mean": 0.40487949998350814,
+            "median": 0.40487949998350814,
+            "p95": 0.40487949998350814
+          },
+          "retrieval": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.02052631666689801,
+            "median": 0.018940949987154454,
+            "p95": 0.05028250004397705
+          },
+          "retrieval_semantic": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.015001627784739766,
+            "median": 0.01363455003593117,
+            "p95": 0.04266599996481091
+          },
+          "retrieval_keyword": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "retrieval_fusion": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "retrieval_rerank": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "context": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.001077583334538051,
+            "median": 0.0009192500147037208,
+            "p95": 0.0018819000106304884
+          },
+          "generation": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.0493860833392117,
+            "median": 0.950790999981109,
+            "p95": 2.2461822000332177
+          },
+          "validation": {
+            "count": 18,
+            "missing": 0,
+            "mean": 6.724444877666731e-05,
+            "median": 7.53499916754663e-05,
+            "p95": 0.00010830000974237919
+          },
+          "pipeline_total": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.0938238833429448,
+            "median": 0.9733818499953486,
+            "p95": 2.2630569000029936
+          },
+          "request_elapsed": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.0938599222184469,
+            "median": 0.9734173999750055,
+            "p95": 2.263094900001306
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 1,
+            "missing": 0,
+            "mean": 540.0,
+            "median": 540,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 1,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1103.5,
+            "median": 1121.5,
+            "p95": 1159
+          },
+          "answer_output": {
+            "count": 18,
+            "missing": 0,
+            "mean": 109.44444444444444,
+            "median": 94.5,
+            "p95": 262
+          }
+        },
+        "conversational": {
+          "planned": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 1,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 1,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 1
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      },
+      "hybrid": {
+        "cases": 17,
+        "planned_cases": 17,
+        "executed_cases": 17,
+        "not_executed_cases": 0,
+        "correct_complete": 8,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 18,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 8,
+          "false_abstention": 5,
+          "partially_correct": 2
+        },
+        "end_to_end_score": {
+          "count": 17,
+          "missing": 0,
+          "mean": 0.6470588235294118
+        },
+        "end_to_end_success": {
+          "numerator": 10,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.5882352941176471
+        },
+        "end_to_end_success_planned": {
+          "numerator": 10,
+          "planned": 17,
+          "scored": 17,
+          "missing": 0,
+          "value_planned": 0.5882352941176471,
+          "value_scored": 0.5882352941176471
+        },
+        "answered_correct_complete": {
+          "numerator": 8,
+          "denominator": 10,
+          "missing": 0,
+          "value": 0.8
+        },
+        "answered_at_least_partial": {
+          "numerator": 10,
+          "denominator": 10,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 5,
+          "denominator": 15,
+          "missing": 0,
+          "value": 0.3333333333333333
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 5,
+          "unsupported_answers": 0,
+          "answered_answerable": 10,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.2857142857142857,
+          "abstention_recall": 1.0,
+          "precision_denominator": 7,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 10,
+          "denominator": 10,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 10,
+          "missing": 0,
+          "mean": 0.8833333333333334
+        },
+        "reference_number_recall": {
+          "count": 9,
+          "missing": 1,
+          "mean": 0.8888888888888888
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8666666666666667
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8777777777777778
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9666666666666667
+            }
+          },
+          "keyword": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.7133333333333333
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.7133333333333333
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            }
+          },
+          "fused": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.788888888888889
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9666666666666667
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.788888888888889
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.788888888888889
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.11333333333333334
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            }
+          },
+          "final_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9
+          },
+          "admitted_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.8777777777777778
+          },
+          "cited_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.5777777777777777
+          },
+          "source_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9
+          },
+          "multi_source_coverage": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.75
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 10,
+            "denominator": 10,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.9416666666666667
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 7,
+            "scored": 10,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.9666666666666666,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 7,
+              "scored": 10,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 10,
+            "missing": 0,
+            "mean": 0.8235362558811049,
+            "median": 0.8254162599400616,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 7,
+              "scored": 10,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.7388888888347223,
+            "median": 0.9999999999,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 15,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9666666666666667,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 15,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 18,
+            "missing": 0,
+            "mean": 4.111077739960617e-07,
+            "median": 4.00003045797348e-07,
+            "p95": 8.00006091594696e-07
+          },
+          "rewrite": {
+            "count": 1,
+            "missing": 0,
+            "mean": 0.4005829999805428,
+            "median": 0.4005829999805428,
+            "p95": 0.4005829999805428
+          },
+          "retrieval": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.02004723333650165,
+            "median": 0.019848750031087548,
+            "p95": 0.02420800004620105
+          },
+          "retrieval_semantic": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.01429776110388856,
+            "median": 0.014448999980231747,
+            "p95": 0.018325300014112145
+          },
+          "retrieval_keyword": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.0003908055627511607,
+            "median": 0.0003826000029221177,
+            "p95": 0.0004817000008188188
+          },
+          "retrieval_fusion": {
+            "count": 18,
+            "missing": 0,
+            "mean": 7.453888408943183e-05,
+            "median": 7.300000288523734e-05,
+            "p95": 9.169999975711107e-05
+          },
+          "retrieval_rerank": {
+            "count": 0,
+            "missing": 0,
+            "mean": null,
+            "median": null,
+            "p95": null
+          },
+          "context": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.0009594833277838512,
+            "median": 0.0009147500095423311,
+            "p95": 0.0014004000113345683
+          },
+          "generation": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.1829467722175953,
+            "median": 0.9096109999809414,
+            "p95": 3.3424176999833435
+          },
+          "validation": {
+            "count": 18,
+            "missing": 0,
+            "mean": 6.346111250523891e-05,
+            "median": 6.935000419616699e-05,
+            "p95": 0.00011359999189153314
+          },
+          "pipeline_total": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.2265042444503504,
+            "median": 0.9335676500049885,
+            "p95": 3.3633257999899797
+          },
+          "request_elapsed": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.226536811106295,
+            "median": 0.9336061500071082,
+            "p95": 3.363358500006143
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 1,
+            "missing": 0,
+            "mean": 540.0,
+            "median": 540,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 1,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1114.6666666666667,
+            "median": 1123.5,
+            "p95": 1159
+          },
+          "answer_output": {
+            "count": 18,
+            "missing": 0,
+            "mean": 123.16666666666667,
+            "median": 92.5,
+            "p95": 378
+          }
+        },
+        "conversational": {
+          "planned": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 1,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 1,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 1
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      },
+      "reranked": {
+        "cases": 17,
+        "planned_cases": 17,
+        "executed_cases": 17,
+        "not_executed_cases": 0,
+        "correct_complete": 9,
+        "correct_abstention": 2,
+        "unjudged": 0,
+        "missing_evaluations": 0,
+        "requests": 18,
+        "outcomes": {
+          "correct_abstention": 2,
+          "correct_complete": 9,
+          "false_abstention": 4,
+          "partially_correct": 2
+        },
+        "end_to_end_score": {
+          "count": 17,
+          "missing": 0,
+          "mean": 0.7058823529411765
+        },
+        "end_to_end_success": {
+          "numerator": 11,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.6470588235294118
+        },
+        "end_to_end_success_planned": {
+          "numerator": 11,
+          "planned": 17,
+          "scored": 17,
+          "missing": 0,
+          "value_planned": 0.6470588235294118,
+          "value_scored": 0.6470588235294118
+        },
+        "answered_correct_complete": {
+          "numerator": 9,
+          "denominator": 11,
+          "missing": 0,
+          "value": 0.8181818181818182
+        },
+        "answered_at_least_partial": {
+          "numerator": 11,
+          "denominator": 11,
+          "missing": 0,
+          "value": 1.0
+        },
+        "false_abstention_rate": {
+          "numerator": 4,
+          "denominator": 15,
+          "missing": 0,
+          "value": 0.26666666666666666
+        },
+        "validation_failure_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "operational_failure_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "abstention": {
+          "correct_abstentions": 2,
+          "false_abstentions": 4,
+          "unsupported_answers": 0,
+          "answered_answerable": 11,
+          "failures_excluded": {
+            "answerable": 0,
+            "unanswerable": 0
+          },
+          "abstention_precision": 0.3333333333333333,
+          "abstention_recall": 1.0,
+          "precision_denominator": 6,
+          "recall_denominator": 2
+        },
+        "citation_integrity": {
+          "numerator": 11,
+          "denominator": 11,
+          "missing": 0,
+          "value": 1.0
+        },
+        "cited_annotation_precision": {
+          "count": 11,
+          "missing": 0,
+          "mean": 0.8484848484848485
+        },
+        "reference_number_recall": {
+          "count": 10,
+          "missing": 1,
+          "mean": 0.8666666666666666
+        },
+        "repair_rate": {
+          "numerator": 0,
+          "denominator": 17,
+          "missing": 0,
+          "value": 0.0
+        },
+        "retrieval": {
+          "semantic": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8666666666666667
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8777777777777778
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9666666666666667
+            }
+          },
+          "keyword": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.7133333333333333
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.7133333333333333
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            }
+          },
+          "fused": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9333333333333333
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.788888888888889
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12000000000000001
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9666666666666667
+            }
+          },
+          "reranked": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8222222222222223
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8222222222222223
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.12666666666666668
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            }
+          },
+          "final": {
+            "hit_rate@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8222222222222223
+            },
+            "precision@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.22666666666666668
+            },
+            "recall@5": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            },
+            "hit_rate@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 1.0
+            },
+            "mrr@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.8222222222222223
+            },
+            "precision@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.11333333333333334
+            },
+            "recall@10": {
+              "count": 15,
+              "missing": 0,
+              "mean": 0.9444444444444444
+            }
+          },
+          "final_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9444444444444444
+          },
+          "admitted_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9444444444444444
+          },
+          "cited_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.6444444444444444
+          },
+          "source_coverage": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.9666666666666667
+          },
+          "multi_source_coverage": {
+            "count": 2,
+            "missing": 0,
+            "mean": 0.75
+          },
+          "not_retrieved": 0,
+          "not_applicable": 2
+        },
+        "judge": {
+          "relevance_relevant": {
+            "numerator": 11,
+            "denominator": 11,
+            "missing": 0,
+            "value": 1.0
+          },
+          "semantic_citation_correctness": {
+            "count": 11,
+            "missing": 0,
+            "mean": 0.9696969696969696
+          },
+          "failures": 0,
+          "states": {
+            "not_applicable": 6,
+            "scored": 11,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          }
+        },
+        "ragas": {
+          "faithfulness": {
+            "count": 11,
+            "missing": 0,
+            "mean": 0.9696969696969696,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 6,
+              "scored": 11,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "answer_relevancy": {
+            "count": 11,
+            "missing": 0,
+            "mean": 0.8262558995912955,
+            "median": 0.8251881761201748,
+            "p95": 1.0000000000000002,
+            "states": {
+              "not_applicable": 6,
+              "scored": 11,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_precision_with_reference": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.7188888888417407,
+            "median": 0.9166666666361111,
+            "p95": 0.9999999999666667,
+            "states": {
+              "not_applicable": 2,
+              "scored": 15,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          },
+          "context_recall": {
+            "count": 15,
+            "missing": 0,
+            "mean": 0.961111111111111,
+            "median": 1.0,
+            "p95": 1.0,
+            "states": {
+              "not_applicable": 2,
+              "scored": 15,
+              "evaluator_failed": 0,
+              "missing": 0,
+              "no_result": 0,
+              "empty_retrieval": 0
+            },
+            "not_executed_cases": 0
+          }
+        },
+        "latency_seconds": {
+          "lock_wait": {
+            "count": 18,
+            "missing": 0,
+            "mean": 4.666637525790268e-07,
+            "median": 4.500034265220165e-07,
+            "p95": 9.00006853044033e-07
+          },
+          "rewrite": {
+            "count": 1,
+            "missing": 0,
+            "mean": 0.41779790003784,
+            "median": 0.41779790003784,
+            "p95": 0.41779790003784
+          },
+          "retrieval": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.07722663889419185,
+            "median": 0.07681770002818666,
+            "p95": 0.10330489999614656
+          },
+          "retrieval_semantic": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.013949066665696187,
+            "median": 0.01434489997336641,
+            "p95": 0.01864590001059696
+          },
+          "retrieval_keyword": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.00039082777867507603,
+            "median": 0.0003870000073220581,
+            "p95": 0.000492399965878576
+          },
+          "retrieval_fusion": {
+            "count": 18,
+            "missing": 0,
+            "mean": 7.488888998826344e-05,
+            "median": 7.374997949227691e-05,
+            "p95": 8.839997462928295e-05
+          },
+          "retrieval_rerank": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.05741215555786362,
+            "median": 0.05614560001413338,
+            "p95": 0.08577730000251904
+          },
+          "context": {
+            "count": 18,
+            "missing": 0,
+            "mean": 0.001160672222289981,
+            "median": 0.0011605000181589276,
+            "p95": 0.0014290999970398843
+          },
+          "generation": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.1040533555529288,
+            "median": 0.9650327000126708,
+            "p95": 2.36113109998405
+          },
+          "validation": {
+            "count": 18,
+            "missing": 0,
+            "mean": 7.09222222212702e-05,
+            "median": 7.840001489967108e-05,
+            "p95": 0.00011109997285529971
+          },
+          "pipeline_total": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.2059819666610565,
+            "median": 1.0417078499740455,
+            "p95": 2.431617800029926
+          },
+          "request_elapsed": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1.2060177666620195,
+            "median": 1.0417497000016738,
+            "p95": 2.431651699997019
+          }
+        },
+        "tokens": {
+          "rewrite_prompt": {
+            "count": 1,
+            "missing": 0,
+            "mean": 540.0,
+            "median": 540,
+            "p95": 540
+          },
+          "rewrite_output": {
+            "count": 1,
+            "missing": 0,
+            "mean": 38.0,
+            "median": 38,
+            "p95": 38
+          },
+          "answer_prompt": {
+            "count": 18,
+            "missing": 0,
+            "mean": 1102.6666666666667,
+            "median": 1117.0,
+            "p95": 1162
+          },
+          "answer_output": {
+            "count": 18,
+            "missing": 0,
+            "mean": 114.44444444444444,
+            "median": 94.5,
+            "p95": 262
+          }
+        },
+        "conversational": {
+          "planned": 1,
+          "executed": 1,
+          "not_executed": 0,
+          "judge_states": {
+            "not_applicable": 0,
+            "scored": 1,
+            "evaluator_failed": 0,
+            "missing": 0,
+            "no_result": 0,
+            "empty_retrieval": 0
+          },
+          "with_verdict": 1,
+          "missing_verdict": 0,
+          "rewrite_outcomes": {
+            "rewritten": 1
+          },
+          "rewrite_resolved": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "end_to_end_success": {
+            "numerator": 0,
+            "denominator": 1,
+            "missing": 0,
+            "value": 0.0
+          },
+          "resolved": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          },
+          "intent_preserved": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_added_constraint": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "no_perspective_change": {
+            "numerator": 1,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 1.0,
+            "value_scored": 1.0
+          },
+          "full_success": {
+            "numerator": 0,
+            "planned": 1,
+            "scored": 1,
+            "missing": 0,
+            "value_planned": 0.0,
+            "value_scored": 0.0
+          }
+        }
+      }
+    }
+  },
+  "evaluator_usage": {
+    "rubric_judge": {
+      "calls": 44,
+      "failures": 0,
+      "prompt_tokens": {
+        "total": 19169,
+        "reported": 44,
+        "missing": 0
+      },
+      "output_tokens": {
+        "total": 3104,
+        "reported": 44,
+        "missing": 0
+      }
+    },
+    "ragas": {
+      "samples": 184,
+      "failures": 0,
+      "llm_calls": {
+        "total": 514,
+        "reported": 184,
+        "missing": 0
+      },
+      "prompt_tokens": {
+        "total": 496665,
+        "reported": 184,
+        "missing": 0
+      },
+      "output_tokens": {
+        "total": 33561,
+        "reported": 184,
+        "missing": 0
+      },
+      "max_prompt_tokens_per_call": 1815
+    }
+  },
+  "resources_start": {
+    "captured_at": "2026-12-09T11:33:18.031112+00:00",
+    "ollama_loaded_models": [
+      {
+        "name": "qwen2.5:7b",
+        "size": 5148633988,
+        "size_vram": 5148633988,
+        "context_length": 8192
+      },
+      {
+        "name": "nomic-embed-text:latest",
+        "size": 336257351,
+        "size_vram": 336257351,
+        "context_length": 2048
+      }
+    ],
+    "gpu": "NVIDIA GeForce RTX 5070, 12227, 7529, 0"
+  },
+  "resources_post_scoring": {
+    "captured_at": "2026-12-09T11:41:47.577653+00:00",
+    "ollama_loaded_models": [
+      {
+        "name": "qwen2.5:7b",
+        "size": 5148633988,
+        "size_vram": 5148633988,
+        "context_length": 8192
+      },
+      {
+        "name": "nomic-embed-text:latest",
+        "size": 336257351,
+        "size_vram": 336257351,
+        "context_length": 2048
+      }
+    ],
+    "gpu": "NVIDIA GeForce RTX 5070, 12227, 7505, 2"
+  },
+  "warm_up": {
+    "baseline": {
+      "status": "insufficient_evidence",
+      "timings_seconds": {
+        "rewrite": 0.0,
+        "answer": 0.6950825999956578,
+        "total": 0.6951417000382207
+      }
+    },
+    "hybrid": {
+      "status": "insufficient_evidence",
+      "timings_seconds": {
+        "rewrite": 0.0,
+        "answer": 0.45686750003369525,
+        "total": 0.45691200002329424
+      }
+    },
+    "reranked": {
+      "status": "answered",
+      "timings_seconds": {
+        "rewrite": 0.0,
+        "answer": 6.835744500043802,
+        "total": 6.835794900020119
+      }
+    }
+  },
+  "integrity": {
+    "runtime_unchanged": true,
+    "frozen_fields_unchanged": true,
+    "protected_bytes_unchanged": true,
+    "exact_execution_matrix": 60,
+    "development_files_unchanged": 48,
+    "execution_ledger_entries": 1
+  }
+}

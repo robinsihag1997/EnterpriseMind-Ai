@@ -1,0 +1,4 @@
+# Preserve document and image bytes across platforms.
+*.pdf binary
+*.docx binary
+*.png binary

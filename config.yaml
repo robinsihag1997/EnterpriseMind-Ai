@@ -1,0 +1,130 @@
+# Modules 2-8 validate ingestion, embedding, storage, retrieval, answering, memory and evaluation settings.
+# null = unresolved future setting; not required by ingestion or indexing.
+project:
+  name: EnterpriseMind AI
+  config_version: 1
+paths:
+  documents: data/documents
+  processed: data/processed
+  indexes: data/indexes
+  metadata: data/indexes/metadata.sqlite3
+  evaluation: data/evaluation
+  outputs: outputs
+ingestion:
+  corpus_id: nexacore-documents-v1
+  supported_extensions: [pdf, docx, txt]
+  hash_algorithm: sha256
+  chunking:
+    strategy: section_aware_recursive
+    units: characters
+    size: 800
+    overlap: 100
+models:
+  generation:
+    provider: ollama
+    base_url: http://127.0.0.1:11434
+    name: qwen2.5:7b
+    expected_digest: 845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e
+    temperature: 0.0
+    context_window: 8192
+    output_tokens: 1024
+    timeout_seconds: 180
+    max_retries: 1
+    retry_backoff_seconds: 0.5
+    keep_alive: 10m
+  embeddings:
+    # Module 3: approved initial candidate. The installed Ollama digest is resolved at
+    # runtime and recorded in the embedding fingerprint. Set expected_digest to pin it.
+    provider: ollama
+    name: nomic-embed-text
+    base_url: null            # null = models.generation.base_url; env ENTERPRISEMIND_OLLAMA_BASE_URL overrides
+    expected_digest: null
+    expected_dimensions: 768
+    timeout_seconds: 120
+    batch_size: 32
+    max_retries: 2
+    retry_backoff_seconds: 1.0
+    # nomic-embed-text task prefixes; part of the embedding fingerprint.
+    document_prefix: "search_document: "
+    query_prefix: "search_query: "
+    input_preprocessing_version: prefix-v1
+  reranker:
+    type: cross_encoder
+    # Canonical name: the requested MiniLM-L-6-v2 URL redirects to this repository.
+    name: cross-encoder/ms-marco-MiniLM-L6-v2
+    revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
+    device: cpu
+    batch_size: 16
+    max_length: 512
+storage:
+  vector_backend: chroma
+  metadata_backend: sqlite
+  # Module 3: one Chroma collection per generation; a SQLite active pointer publishes it.
+  publication_strategy: versioned_generation_pointer
+  embedding_cache: data/indexes/embedding_cache.sqlite3
+  chroma_path: data/indexes/chroma
+  writer_lock: data/indexes/writer.lock
+  collection_prefix: emind
+retrieval:
+  # Initial defaults, not evaluated optimal values.
+  fusion: rrf
+  semantic_top_k: 10
+  keyword_top_k: 10
+  rrf_constant: 60
+  rerank_candidates: 15
+  final_context_chunks: 5
+answering:
+  max_evidence_bytes: 5000
+  prompt_reserve_tokens: 512
+  repair_attempts: 1
+  # Module 8: generation prompt version (v3 = original Module 5-7 prompt; see generation/prompts.py).
+  # v4 selected on the development split only (docs/evaluation/EXPERIMENT_LOG.md); proposed for freeze.
+  prompt_version: grounded-single-turn-v4
+  # Module 8: UTF-8 bytes per estimated prompt token. 1.0 = original conservative proxy;
+  # at most 4.0, below the smallest measured real ratio (5.41), so it still over-estimates.
+  estimate_bytes_per_token: 1.0
+memory:
+  # Process-local history, lost on restart. Initial design values, not evaluated optima.
+  persistence: in_memory
+  initial_history_turns: 3    # turns the intent router sees first
+  max_history_turns: 10       # turns retained; the router may request these once
+  semantic_history_top_k: 2   # older RAM turns ranked by cosine, alongside recent turns
+  max_history_expansions: 1   # at most one history expansion (second routing call) per request
+  max_standalone_questions: 3 # never truncate additional requests; clarify or retain the original
+  max_history_bytes: 8000     # UTF-8 bytes of stored questions/answers per session
+  max_question_bytes: 2000
+  rewrite_enabled: true       # false: no routing call; every question is answered as typed
+  max_sessions: 100           # least recently used session is released beyond this
+guardrails:
+  evidence_policy: null
+  citation_policy: null
+evaluation:
+  # Module 8. Evaluation-only settings; the assistant never reads them.
+  modes: [baseline, hybrid, reranked]
+  retrieval_cutoffs: [5, 10]
+  output_dir: outputs/evaluation
+  judge:
+    # Same local model as generation (no new download). Self-evaluation bias is recorded.
+    provider: ollama
+    name: qwen2.5:7b
+    base_url: http://127.0.0.1:11434
+    expected_digest: 845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e
+    temperature: 0.0
+    context_window: 8192
+    output_tokens: 1024
+    timeout_seconds: 180
+    max_retries: 1
+    retry_backoff_seconds: 0.5
+    keep_alive: 10m
+  ragas:
+    # Separate environment (.venv-eval, requirements-eval.txt); scores read exported JSONL.
+    python: .venv-eval/Scripts/python.exe
+    version: 0.4.4
+    metrics: [faithfulness, answer_relevancy, context_precision_with_reference, context_recall]
+  thresholds: null            # no numeric acceptance target has been approved
+logging:
+  level: INFO
+dashboard:
+  max_file_mb: 10
+  max_batch_mb: 30
+  max_files: 10

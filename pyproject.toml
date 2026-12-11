@@ -1,0 +1,14 @@
+# Dataset/ingestion test tooling. CLI and tests bootstrap src; no build/install step needed yet.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Real-model tests are opt-in: `pytest -m requires_models` overrides this default filter.
+addopts = "-ra --strict-markers -m \"not requires_models\""
+filterwarnings = [
+  # Chroma 1.5 warns when reading a collection created with embedding_function=None,
+  # which is deliberate here (explicit embeddings only).
+  "ignore:legacy embedding function config:DeprecationWarning",
+]
+markers = [
+  "integration: storage, service or model integration checks",
+  "requires_models: requires explicitly provisioned local models",
+]
