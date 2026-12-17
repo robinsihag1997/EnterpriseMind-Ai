@@ -397,4 +397,4 @@ packets and a private evaluation harness. The public `scripts.evaluate` workflow
 - Qwen2.5 (Alibaba Cloud), `nomic-embed-text` (Nomic AI) and `cross-encoder/ms-marco-MiniLM-L6-v2`
   (sentence-transformers) are used under the Apache 2.0 license and downloaded separately.
 - The pipeline (rewrite → retrieve → fuse → rerank → cite) follows the IIT Patna–USDC course
-  practicals and [NirDiamant/RAG_Techniques](https://github.com/NirDiamant/RAG_Techniques).
+  practicals 
