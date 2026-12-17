@@ -3,7 +3,7 @@
 Excluded from the default run (pyproject addopts). Run explicitly:
     .\\.venv\\Scripts\\python.exe -m pytest -m requires_models -q
 They check the real API contract and end-to-end publication on a corpus copy. They do
-not measure retrieval quality; that is Module 4/evaluation work.
+not measure retrieval quality; that is the evaluation's job.
 """
 
 from __future__ import annotations
@@ -15,7 +15,8 @@ import pytest
 
 from enterprisemind.embeddings.base import EmbeddingUnavailableError
 from enterprisemind.embeddings.ollama import OllamaEmbeddingProvider
-from enterprisemind.pipelines.indexing import build_index, query_active_index
+from enterprisemind.pipelines.indexing import build_index
+from enterprisemind.storage.vector.index_reader import query_active_index
 from fakes import corpus_copy, index_settings
 
 pytestmark = [pytest.mark.integration, pytest.mark.requires_models]
@@ -71,7 +72,7 @@ def test_real_retrieval_all_modes_and_local_cross_encoder(real_env) -> None:
     # NC-Q006 is a development case; no held-out questions or reference labels loaded.
     question = "What is the minimum password length and is MFA mandatory?"
     for mode in ("baseline", "hybrid", "reranked"):
-        result = pipeline.retrieve(question, mode)
+        result = pipeline.retrieve_documents(question, mode)
         assert result.generation_id == build.generation_id and len(result.hits) == 5
         assert result.hits[0].metadata["source_filename"] == "it_security_policy.pdf"
         if mode == "reranked":

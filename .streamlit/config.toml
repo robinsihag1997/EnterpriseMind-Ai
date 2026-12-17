@@ -1,4 +1,4 @@
-# EnterpriseMind AI Streamlit settings (Module 7). Local-only assessment deployment.
+# EnterpriseMind AI Streamlit settings. Local-only assessment deployment.
 
 [server]
 address = "127.0.0.1"   # loopback only; do not expose without authorization

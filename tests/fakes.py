@@ -72,7 +72,7 @@ def index_settings(tmp_path: Path, documents: Path) -> IndexSettings:
     return base.model_copy(update={"ingestion": ingestion, "storage": storage})
 
 
-# --- Module 6: generation/retrieval fakes for conversation tests -------------------------
+# --- generation/retrieval fakes for conversation tests -------------------------
 
 from enterprisemind.generation.models import GenerationIdentity, GenerationResponse  # noqa: E402
 from enterprisemind.retrieval.models import RankedChunk, RetrievalResult  # noqa: E402
@@ -85,47 +85,51 @@ def fake_generation_identity() -> GenerationIdentity:
                               model_context_length=32768, configured_context_window=8192, temperature=0)
 
 
-def router_json(intent: str = "policy_question", *, confidence: float = 0.9, requires_history: bool = False,
-                relevant_turns: tuple[int, ...] = (), needs_more_history: bool = False,
-                history_topic: str | None = None, standalone_question: str | None = None,
-                clarification: str | None = None) -> str:
-    """One RouterDraft as the model would return it."""
-    return json.dumps({"intent": intent, "confidence": confidence, "requires_history": requires_history,
-                       "relevant_turns": list(relevant_turns), "needs_more_history": needs_more_history,
-                       "history_topic": history_topic, "standalone_question": standalone_question,
-                       "clarification": clarification})
+def intent_json(intent: str = "knowledge_search") -> str:
+    """Stage 1 output (``IntentDraft``)."""
+    return json.dumps({"intent": intent})
 
 
-def rewrite_json(outcome: str = "rewritten", question: str = "", clarification: str = "",
-                 relevant_turns: tuple[int, ...] = (1,)) -> str:
-    """Module 6 style helper expressed as a router draft: rewritten / unchanged / clarification_needed."""
+def understanding_json(follow_up: bool = False, questions: tuple[str, ...] = (), topic: str | None = None) -> str:
+    """Stage 2 output (``UnderstandingDraft``). No questions means the model asks for clarification."""
+    return json.dumps({"follow_up": follow_up, "topic": topic, "standalone_questions": list(questions)})
+
+
+def earlier_questions(messages: list[dict[str, str]]) -> list[str]:
+    """User messages between the system prompt and the latest message of a stage 2 prompt."""
+    return [message["content"] for message in messages[1:-1] if message["role"] == "user"]
+
+
+def rewrite_json(outcome: str = "rewritten", question: str = "") -> str | None:
+    """Stage 2 output for a follow-up: rewritten / unchanged / clarification_needed."""
     if outcome == "rewritten":
-        return router_json(requires_history=True, relevant_turns=relevant_turns, standalone_question=question)
+        return understanding_json(True, (question,))
     if outcome == "unchanged":
-        return router_json()
+        return None  # the provider then returns the user's own question as independent
     if outcome == "clarification_needed":
-        return router_json("clarification_needed", clarification=clarification)
+        return understanding_json(True)
     raise ValueError(f"Unknown outcome {outcome}")
 
 
-INDEPENDENT_ROUTE = router_json()
-
-
 class ScriptedGenerationProvider:
-    """Returns scripted outputs per JSON schema title (RouterDraft / AnswerDraft) and records calls.
+    """Returns scripted outputs per JSON schema title and records every call.
 
-    Router calls: ``routes`` are consumed first, by any routing call. ``rewrites`` (the
-    Module 6 meaning: outputs for follow-ups) are consumed only by routing calls whose
-    prompt contains history. Otherwise the call gets ``INDEPENDENT_ROUTE``, an independent
-    policy question, so tests about answering need not script routing.
-    An output may be a string (completed response), an Exception (raised) or a full
-    GenerationResponse (for example an unfinished ``done_reason``).
+    * ``IntentDraft`` (stage 1) consumes ``intents``; the default is ``knowledge_search``.
+    * ``UnderstandingDraft`` (stage 2) consumes ``rewrites``, but only when the prompt contains
+      history, so a first question needs no script. A prompt without history (a first question,
+      or the history-free second rewrite of a self-contained message) consumes ``alone_rewrites``.
+      The default is an independent question with the user's own words.
+    * ``AnswerDraft`` and ``NeedsAnswerDraft`` consume ``answers`` and have no default.
+
+    An output may be a string (completed response), None (the default), an Exception (raised)
+    or a full GenerationResponse (for example an unfinished ``done_reason``).
     """
 
     def __init__(self, rewrites: list | None = None, answers: list | None = None, *,
-                 routes: list | None = None) -> None:
-        self.outputs = {"RouterDraft": list(rewrites or []), "AnswerDraft": list(answers or [])}
-        self.routes = list(routes or [])
+                 intents: list | None = None, alone_rewrites: list | None = None) -> None:
+        self.outputs = {"IntentDraft": list(intents or []), "UnderstandingDraft": list(rewrites or []),
+                        "AnswerDraft": list(answers or [])}
+        self.alone_rewrites = list(alone_rewrites or [])
         self.calls: list[tuple[str, list[dict[str, str]]]] = []
 
     @property
@@ -136,19 +140,27 @@ class ScriptedGenerationProvider:
         return [messages for call_title, messages in self.calls if call_title == title]
 
     def _next_output(self, title: str, messages: list[dict[str, str]]):
-        if title == "RouterDraft":
-            if self.routes:
-                return self.routes.pop(0)
-            payload = json.loads(messages[1]["content"].split("\n", 1)[1])
-            if payload["history"] and self.outputs[title]:
-                return self.outputs[title].pop(0)
-            return INDEPENDENT_ROUTE
+        """Pick the next scripted reply for this schema; unscripted router calls get a neutral default."""
+        if title == "NeedsAnswerDraft":  # the v8+ answer contract shares the answer script
+            title = "AnswerDraft"
         remaining = self.outputs[title]
-        if not remaining:
-            raise AssertionError(f"Unexpected extra {title} generation call")
-        return remaining.pop(0)
+        if title == "AnswerDraft":
+            if not remaining:
+                raise AssertionError("Unexpected extra AnswerDraft generation call")
+            return remaining.pop(0)
+        output = None
+        if remaining and (title == "IntentDraft" or earlier_questions(messages)):
+            output = remaining.pop(0)
+        elif title == "UnderstandingDraft" and self.alone_rewrites and not earlier_questions(messages):
+            output = self.alone_rewrites.pop(0)
+        if output is not None:
+            return output
+        if title == "IntentDraft":
+            return intent_json()
+        return understanding_json(questions=(messages[-1]["content"].split("\n", 1)[1],))
 
     def generate(self, messages: list[dict[str, str]], schema: dict) -> GenerationResponse:
+        """Record the call and return the scripted reply (or raise the scripted exception)."""
         title = schema["title"]
         self.calls.append((title, messages))
         output = self._next_output(title, messages)
@@ -156,8 +168,9 @@ class ScriptedGenerationProvider:
             raise output
         if isinstance(output, GenerationResponse):
             return output
-        usage = {"prompt_eval_count": 50, "eval_count": 10} if title == "RouterDraft" else \
-            {"prompt_eval_count": 100, "eval_count": 40}
+        usage = {"prompt_eval_count": 50, "eval_count": 10}  # one routing call
+        if title in ("AnswerDraft", "NeedsAnswerDraft"):
+            usage = {"prompt_eval_count": 100, "eval_count": 40}
         return GenerationResponse(content=output, identity=fake_generation_identity(), done_reason="stop",
                                   usage=usage, timings_seconds={"wall": 0.01})
 
@@ -178,7 +191,7 @@ class RecordingRetriever:
         self.generation_id = generation_id
         self.calls: list[tuple[str, str]] = []
 
-    def retrieve(self, question: str, mode: str) -> RetrievalResult:
+    def retrieve_documents(self, question: str, mode: str, *, pinned=None) -> RetrievalResult:
         self.calls.append((question, mode))
         return RetrievalResult(question=question, mode=mode, generation_id=self.generation_id,
                                embedding_fingerprint="fingerprint", hits=self.hits, stages={},

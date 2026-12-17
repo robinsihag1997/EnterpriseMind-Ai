@@ -1,7 +1,11 @@
-"""Process-local, bounded, session-isolated conversation memory.
+"""Conversation memory kept in RAM, one isolated history per browser session.
 
-Memory is lost when the process restarts. Only completed turns (a validated answer or a
-safe insufficient-evidence abstention) are stored. Callers receive immutable snapshots.
+Memory is lost when the app restarts. Each meaningful user message is stored once: an answer,
+a safe "insufficient evidence" reply, a direct reply (such as the document list) or a request
+that failed. Only validated answers store claim text; the others store a fixed note, so a
+failure can never look like an answer. Callers get read-only copies, so no code can change history by
+accident. ``reset`` increases the session's epoch number: an answer that was still running
+before the reset sees a different epoch and is not written into the cleared history.
 """
 
 from collections import OrderedDict
@@ -12,15 +16,20 @@ import threading
 import uuid
 
 from enterprisemind.core.config import MemorySettings
-from enterprisemind.embeddings.base import EmbeddingError
-from enterprisemind.generation.models import AnswerResult
-from .models import ConversationTurn, HistorySnapshot, PendingClarification, QuestionEmbedding, RewriteOutcome
-from .semantic import SemanticMemory
+from enterprisemind.generation.models import COMPLETED_STATUSES, AnswerResult
+from enterprisemind.memory.models import (ConversationTurn, HistorySnapshot, PendingClarification, RewriteOutcome,
+                                          TurnStatus)
+from enterprisemind.retrieval.models import RetrievalMode
 
 logger = logging.getLogger(__name__)
 
 # Stored instead of the abstention so it can never read as a policy fact.
 INSUFFICIENT_HISTORY_NOTE = "No answer was given: the retrieved company evidence was insufficient."
+# Added to the supported claims of a partial answer; the model-written topics are not stored.
+PARTIAL_HISTORY_NOTE = "This answer did not cover everything that was asked."
+# Stored for messages that got no answer from the documents.
+UNANSWERED_NOTES = {"direct_response": "Not searched: the assistant replied directly without the documents.",
+                    "not_answered": "Not answered: a service failed or the answer could not be validated."}
 
 
 class UnknownSessionError(LookupError):
@@ -40,15 +49,16 @@ def _answer_text_for_memory(answer: AnswerResult) -> str:
     if answer.status == "insufficient_evidence":
         return INSUFFICIENT_HISTORY_NOTE
     claim_texts = [claim.text.strip() for claim in answer.claims]
+    if answer.status == "partially_answered":
+        claim_texts.append(PARTIAL_HISTORY_NOTE)
     return " ".join(claim_texts)
 
 
 class ConversationMemoryStore:
     """Holds several isolated sessions; the least recently used is released beyond ``max_sessions``."""
 
-    def __init__(self, settings: MemorySettings, semantic: SemanticMemory | None = None) -> None:
+    def __init__(self, settings: MemorySettings) -> None:
         self.settings = settings
-        self.semantic = semantic
         self._sessions: OrderedDict[str, _SessionState] = OrderedDict()
         # Guards only this store's dictionaries; it does not make pipelines thread-safe.
         self._lock = threading.Lock()
@@ -113,26 +123,45 @@ class ConversationMemoryStore:
 
     def commit_turn(self, snapshot: HistorySnapshot, *, original_question: str, standalone_question: str,
                     rewrite_outcome: RewriteOutcome, answer: AnswerResult) -> ConversationTurn | None:
-        """Store a completed turn; return None if the session was reset or released meanwhile."""
-        if answer.status not in ("answered", "insufficient_evidence"):
-            raise ValueError(f"Only completed turns enter memory, not {answer.status}")
+        """Store a completed answer; return None if the session was reset or released meanwhile."""
+        if answer.status not in COMPLETED_STATUSES:
+            raise ValueError(f"Only completed answers are stored with claims, not {answer.status}")
+        return self._append(snapshot, original_question=original_question, standalone_question=standalone_question,
+                            rewrite_outcome=rewrite_outcome, status=answer.status,
+                            answer_text=_answer_text_for_memory(answer), retrieval_mode=answer.retrieval_mode,
+                            generation_id=answer.generation_id)
+
+    def commit_unanswered(self, snapshot: HistorySnapshot, *, original_question: str, standalone_question: str,
+                          rewrite_outcome: RewriteOutcome, status: TurnStatus,
+                          retrieval_mode: RetrievalMode) -> ConversationTurn | None:
+        """Store a message that got no answer from the documents, with a fixed note and no claims."""
+        if status not in UNANSWERED_NOTES:
+            raise ValueError(f"Use commit_turn for an answer status, not {status}")
+        return self._append(snapshot, original_question=original_question, standalone_question=standalone_question,
+                            rewrite_outcome=rewrite_outcome, status=status, answer_text=UNANSWERED_NOTES[status],
+                            retrieval_mode=retrieval_mode, generation_id=None)
+
+    def _append(self, snapshot: HistorySnapshot, *, original_question: str, standalone_question: str,
+                rewrite_outcome: RewriteOutcome, status: TurnStatus, answer_text: str,
+                retrieval_mode: RetrievalMode, generation_id: str | None) -> ConversationTurn | None:
+        """Store a finished turn, unless the session was reset or released meanwhile.
+
+        Oversized answers are kept as an omitted marker and old turns are trimmed to the
+        configured budget. Returns the stored turn, or None when it belongs to old history.
+        """
         with self._lock:
             state = self._sessions.get(snapshot.session_id)
+            # A reset (new epoch) or a released session means this turn belongs to old history.
             if state is None or state.epoch != snapshot.epoch:
                 return None
-        embedding = None
-        if self.semantic is not None:
-            try:
-                embedding = self.semantic.question_embedding(standalone_question)
-            except (EmbeddingError, OSError, ValueError) as error:
-                logger.warning("Conversation embedding unavailable: %s", type(error).__name__)
-        # Do not hold the memory lock during network work; reset remains responsive.
-        with self._lock:
-            state = self._sessions.get(snapshot.session_id)
-            if state is None or state.epoch != snapshot.epoch:
-                return None
-            turn = self._make_turn(snapshot.session_id, state.next_turn_index, original_question,
-                                   standalone_question, rewrite_outcome, answer, embedding)
+            turn = ConversationTurn(session_id=snapshot.session_id, turn_index=state.next_turn_index,
+                                    original_question=original_question, standalone_question=standalone_question,
+                                    rewrite_outcome=rewrite_outcome, answer_status=status, answer_text=answer_text,
+                                    retrieval_mode=retrieval_mode, generation_id=generation_id,
+                                    created_at=datetime.now(timezone.utc).isoformat())
+            if turn.memory_bytes() > self.settings.max_history_bytes:
+                # Drop the whole answer rather than cutting it mid-sentence; questions keep the topic.
+                turn = turn.model_copy(update={"answer_text": "", "answer_omitted": True})
             state.next_turn_index += 1
             state.turns.append(turn)
             state.turns = self._trim_to_budget(state.turns)
@@ -145,19 +174,6 @@ class ConversationMemoryStore:
             raise UnknownSessionError(f"Unknown conversation session: {session_id}")
         self._sessions.move_to_end(session_id)
         return state
-
-    def _make_turn(self, session_id: str, turn_index: int, original_question: str, standalone_question: str,
-                   rewrite_outcome: RewriteOutcome, answer: AnswerResult,
-                   embedding: QuestionEmbedding | None = None) -> ConversationTurn:
-        turn = ConversationTurn(session_id=session_id, turn_index=turn_index, original_question=original_question,
-                                standalone_question=standalone_question, rewrite_outcome=rewrite_outcome,
-                                answer_status=answer.status, answer_text=_answer_text_for_memory(answer),
-                                retrieval_mode=answer.retrieval_mode, generation_id=answer.generation_id,
-                                created_at=datetime.now(timezone.utc).isoformat(), semantic_embedding=embedding)
-        if turn.memory_bytes() > self.settings.max_history_bytes:
-            # Drop the whole answer rather than cutting it mid-sentence; questions keep the topic.
-            turn = turn.model_copy(update={"answer_text": "", "answer_omitted": True})
-        return turn
 
     def _trim_to_budget(self, turns: list[ConversationTurn]) -> list[ConversationTurn]:
         """Drop the oldest complete turns until both the turn and byte budgets hold."""

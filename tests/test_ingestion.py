@@ -1,4 +1,4 @@
-"""Module 2 preparation, provenance, incremental planning and failure boundaries."""
+"""Document preparation, provenance, incremental planning and failure boundaries."""
 
 from __future__ import annotations
 
@@ -13,15 +13,15 @@ import pytest
 from reportlab.pdfgen.canvas import Canvas
 
 from enterprisemind.core.config import ProcessingConfig, load_ingestion_settings
-from enterprisemind.ingestion.chunking import chunk_document
-from enterprisemind.ingestion.discovery import capture_document_snapshot, discover_supported_documents
-from enterprisemind.ingestion.extraction import extract_plain_text, extract_units
-from enterprisemind.ingestion.hashing import (compute_file_hash, content_identity, document_identity,
-                                            normalize_source_path, sha256_bytes)
-from enterprisemind.ingestion.loading import SnapshotDocumentLoader, load_document, normalize_text
+from enterprisemind.ingestion.processing.chunking import chunk_document
+from enterprisemind.ingestion.documents.discovery import capture_document_snapshot, discover_supported_documents
+from enterprisemind.ingestion.documents.extraction import extract_units
+from enterprisemind.ingestion.processing.hashing import (content_identity, document_identity, normalize_source_path,
+                                            sha256_bytes)
+from enterprisemind.ingestion.documents.loading import load_document, normalize_text
 from enterprisemind.ingestion.models import CorpusSnapshot, FileSnapshot, Manifest
-from enterprisemind.ingestion.planner import detect_document_changes, plan_ingestion
-import enterprisemind.ingestion.discovery as discovery
+from enterprisemind.ingestion.processing.planner import detect_document_changes, plan_ingestion
+import enterprisemind.ingestion.documents.discovery as discovery
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ProcessingConfig()
@@ -66,17 +66,12 @@ def test_three_formats_preserve_policy_and_source_metadata(filename: str) -> Non
         assert {s.page_number for s in loaded.sections} == {1}
     else:
         assert all(s.page_number is None for s in loaded.sections)
-    adapter = SnapshotDocumentLoader(source).load()
-    assert len(adapter) == len(loaded.sections)
-    assert adapter[1].metadata["section_id"] == "S1"
-    assert adapter[1].page_content == loaded.sections[1].text
 
 
 def test_unavailable_metadata_is_not_invented() -> None:
     loaded = load_document(one_source("A paragraph without policy markers.\n\nAnother paragraph."))
     assert loaded.metadata.policy_id is None and loaded.metadata.document_version is None
     assert loaded.sections[0].section_id is None and loaded.sections[0].page_number is None
-    assert "page_number" not in SnapshotDocumentLoader(one_source("Plain text.")).load()[0].metadata
 
 
 def test_pdf_page_continuation_preserves_section_and_real_pages() -> None:
@@ -150,10 +145,7 @@ def test_conservative_normalization_retains_evidence_and_paragraphs() -> None:
     assert chunks[0].text == expected
 
 
-def test_hashes_and_normalized_identities_are_deterministic(tmp_path: Path) -> None:
-    path = tmp_path / "policy.txt"
-    path.write_bytes(b"18 days\r\n")
-    assert compute_file_hash(path) == compute_file_hash(path) == sha256_bytes(path.read_bytes())
+def test_hashes_and_normalized_identities_are_deterministic() -> None:
     assert normalize_source_path("department\\./policy.txt") == "department/policy.txt"
     assert document_identity("department\\policy.txt") == document_identity("department/policy.txt")
     assert normalize_source_path("cafe\u0301/policy.txt") == "caf\u00e9/policy.txt"

@@ -1,21 +1,20 @@
 """Offline retrieval contracts, ranking and real Chroma generation consistency."""
 
-from pathlib import Path
 import shutil
 
 import pytest
 
 from enterprisemind.core.config import RetrievalSettings, load_retrieval_settings
-from enterprisemind.embeddings.factory import create_embedding_provider
+from enterprisemind.embeddings.ollama import create_embedding_provider
 from enterprisemind.embeddings.ollama import OllamaEmbeddingProvider
-from enterprisemind.pipelines import indexing
-from enterprisemind.pipelines.indexing import build_index, open_active_index, IncompatibleEmbeddingError, NoActiveIndexError
+from enterprisemind.pipelines.indexing import build_index
+from enterprisemind.storage.vector.index_reader import IncompatibleEmbeddingError, NoActiveIndexError, open_active_index
 from enterprisemind.retrieval.fusion import reciprocal_rank_fusion
 from enterprisemind.retrieval.keyword import KeywordIndex, tokenize
 from enterprisemind.retrieval.models import RankedChunk
 from enterprisemind.retrieval.pipeline import RetrievalPipeline
-from enterprisemind.retrieval.reranker import CrossEncoderScorer, RerankerError, rerank
-from enterprisemind.storage.sqlite_utils import StorageError
+from enterprisemind.retrieval.reranker import CrossEncoderScorer, RerankerError, rerank_documents
+from enterprisemind.storage.metadata.sqlite_utils import StorageError
 from fakes import ROOT, FakeEmbeddingProvider, corpus_copy, index_settings
 
 
@@ -112,17 +111,17 @@ def test_rrf_formula_merges_scores_and_preserves_distinct_occurrences():
 def test_rerank_order_ties_metadata_and_scores():
     candidates = [hit("c", rrf_score=0.02), hit("b"), hit("a")]
     scorer = FakeScorer([1.0, 2.0, 2.0])
-    ranked = rerank("question", candidates, scorer)
+    ranked = rerank_documents("question", candidates, scorer)
     assert [item.chunk_id for item in ranked] == ["a", "b", "c"]
     assert ranked[-1].metadata == candidates[0].metadata and ranked[-1].rrf_score == 0.02
     assert scorer.calls == [[("question", "same text")] * 3]
-    assert rerank("question", [], scorer) == [] and len(scorer.calls) == 1
+    assert rerank_documents("question", [], scorer) == [] and len(scorer.calls) == 1
 
 
 @pytest.mark.parametrize("scores", [[], [float("nan")], [float("inf")], [True], [[1.0]], ["1"]])
 def test_reranker_rejects_invalid_scores(scores):
     with pytest.raises(RerankerError):
-        rerank("question", [hit("a")], FakeScorer(scores))
+        rerank_documents("question", [hit("a")], FakeScorer(scores))
 
 
 def test_cross_encoder_load_failure_is_explicit_and_empty_does_not_load():
@@ -168,7 +167,7 @@ def test_invalid_question_fails_before_index_or_provider(tmp_path, question):
     provider = FakeEmbeddingProvider(fail_on_call=1)
     pipeline = RetrievalPipeline(settings, RetrievalSettings(), provider)
     with pytest.raises(ValueError, match="Question"):
-        pipeline.retrieve(question, "baseline")
+        pipeline.retrieve_documents(question, "baseline")
     assert provider.request_count == 0 and not settings.storage.metadata_db.exists()
 
 
@@ -176,11 +175,12 @@ def test_missing_index_mode_and_scorer_failures(tmp_path):
     settings = index_settings(tmp_path, tmp_path / "absent")
     pipeline = RetrievalPipeline(settings, RetrievalSettings(), FakeEmbeddingProvider())
     with pytest.raises(NoActiveIndexError):
-        pipeline.retrieve("leave", "baseline")
+        pipeline.retrieve_documents("leave", "baseline")
     with pytest.raises(ValueError, match="mode"):
-        pipeline.retrieve("leave", "bad")
-    with pytest.raises(RerankerError):
-        pipeline.retrieve("leave", "reranked")
+        pipeline.retrieve_documents("leave", "bad")
+    # A missing scorer cannot conceal a missing index with a degraded result.
+    with pytest.raises(NoActiveIndexError):
+        pipeline.retrieve_documents("leave", "reranked")
 
 
 @pytest.mark.parametrize("mode", ["baseline", "hybrid", "reranked"])
@@ -188,7 +188,7 @@ def test_modes_metadata_limits_and_compatibility(published, mode):
     settings, provider = published
     scorer = FakeScorer()
     pipeline = RetrievalPipeline(settings, RetrievalSettings(), provider, scorer=scorer)
-    result = pipeline.retrieve("14 MFA password", mode)
+    result = pipeline.retrieve_documents("14 MFA password", mode)
     assert result.mode == mode and len(result.hits) == 5
     assert len(result.stages["semantic"]) == 10
     for match in result.hits:
@@ -201,17 +201,24 @@ def test_modes_metadata_limits_and_compatibility(published, mode):
         assert result.hits[0].rrf_score is not None
     if mode == "reranked":
         assert len(scorer.calls) == 1 and len(scorer.calls[0]) <= 15
+        pipeline.scorer = FakeScorer([])
+        degraded = pipeline.retrieve_documents("14 MFA password", mode)
+        assert degraded.mode == "reranked" and degraded.effective_mode == "hybrid"
+        assert degraded.degradation.failure_stage == "score_validation"
+        assert degraded.generation_id == result.generation_id
+        assert degraded.hits == degraded.stages["fused"][:5]
+        assert "reranked" not in degraded.stages
     incompatible = RetrievalPipeline(settings, RetrievalSettings(), FakeEmbeddingProvider(digest="e" * 64))
     with pytest.raises(IncompatibleEmbeddingError):
-        incompatible.retrieve("leave", "baseline")
+        incompatible.retrieve_documents("leave", "baseline")
 
 
 def test_publication_during_query_pins_both_stages_and_invalidates_cache(published, monkeypatch):
     settings, provider = published
     pipeline = RetrievalPipeline(settings, RetrievalSettings(), provider)
-    old = pipeline.retrieve("desk working hours", "hybrid")
+    old = pipeline.retrieve_documents("desk working hours", "hybrid")
     old_index = pipeline.keyword_cache.index
-    pipeline.retrieve("MFA", "hybrid")
+    pipeline.retrieve_documents("MFA", "hybrid")
     assert pipeline.keyword_cache.index is old_index
     real_embed = provider.embed_query
     def publish_during_embedding(question):
@@ -221,13 +228,13 @@ def test_publication_during_query_pins_both_stages_and_invalidates_cache(publish
         build_index(settings, FakeEmbeddingProvider())
         return real_embed(question)
     monkeypatch.setattr(provider, "embed_query", publish_during_embedding)
-    concurrent = pipeline.retrieve("desk working hours", "hybrid")
+    concurrent = pipeline.retrieve_documents("desk working hours", "hybrid")
     assert concurrent.generation_id == old.generation_id
     assert pipeline.keyword_cache.index is old_index
     assert any("4 desk working hours" in item.text for item in concurrent.stages["keyword"])
     assert all("9 desk working hours" not in item.text for item in concurrent.stages["keyword"])
     monkeypatch.setattr(provider, "embed_query", real_embed)
-    updated = pipeline.retrieve("desk working hours", "hybrid")
+    updated = pipeline.retrieve_documents("desk working hours", "hybrid")
     assert updated.generation_id != old.generation_id and pipeline.keyword_cache.index is not old_index
     assert any("9 desk working hours" in item.text for item in updated.stages["keyword"])
 
@@ -255,4 +262,4 @@ def test_pipeline_detects_tampered_vector_evidence(published):
     pinned.collection.update(ids=[chunk.chunk_id], documents=["tampered"], embeddings=[provider.vector("tampered")])
     pipeline = RetrievalPipeline(settings, RetrievalSettings(semantic_top_k=100), provider)
     with pytest.raises(StorageError, match="evidence"):
-        pipeline.retrieve("tampered", "baseline")
+        pipeline.retrieve_documents("tampered", "baseline")

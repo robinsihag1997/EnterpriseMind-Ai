@@ -1,4 +1,4 @@
-"""Evaluation workflow with explicit phase state: execute -> judge -> ragas -> report (M8-11, M8-17).
+"""Evaluation workflow with explicit phase state: execute -> judge -> ragas -> report.
 
 Every phase records its own state in the run manifest (``phases``). A run is reported as
 COMPLETE only when execution, judging and RAGAS all completed; otherwise the report says
@@ -27,15 +27,16 @@ import hashlib
 from pathlib import Path
 import re
 
-from .dataset import DatasetBundle, load_development_dataset, load_held_out_dataset
-from .endpoints import require_loopback_url
-from .freeze import ApprovedFreeze, HeldOutAuthorization, check_held_out_gate, differences
-from .judge import JudgeFailure, judge_answer, judge_rewrite
-from .manifest import canonical_sha256
-from .ragas_export import ragas_samples
-from .reporting import append_jsonl, read_json, read_jsonl_strict, render_run_report, write_json
-from .runner import EvaluationRunner, IntegrityGuard, RunIntegrityError, execution_order, verify_generation
-from .scoring import aggregate_mode, score_case
+from enterprisemind.generation.models import CLAIM_STATUSES
+from enterprisemind.evaluation.datasets.dataset import DatasetBundle, load_development_dataset, load_held_out_dataset
+from enterprisemind.evaluation.execution.endpoints import require_loopback_url
+from enterprisemind.evaluation.datasets.freeze import ApprovedFreeze, HeldOutAuthorization, check_held_out_gate, differences
+from enterprisemind.evaluation.assessment.judge import JudgeFailure, judge_answer, judge_rewrite
+from enterprisemind.evaluation.datasets.manifest import canonical_sha256
+from enterprisemind.evaluation.assessment.ragas_export import ragas_samples
+from enterprisemind.evaluation.reporting import append_jsonl, read_json, read_jsonl_strict, render_run_report, write_json
+from enterprisemind.evaluation.execution.runner import EvaluationRunner, IntegrityGuard, RunIntegrityError, execution_order, verify_generation
+from enterprisemind.evaluation.metrics.scoring import aggregate_mode, score_case
 
 ALL_MODES = ("baseline", "hybrid", "reranked")
 PHASES = ("execute", "judge", "ragas", "report")
@@ -203,6 +204,11 @@ def _refuse_repeated_execution(dependencies: WorkflowDependencies, approved: App
 # ----------------------------------------------------------------------------- execute
 
 def execute(request: RunRequest, dependencies: WorkflowDependencies) -> Path:
+    """Phase 1: run every planned case in every mode and store the results; returns the run folder.
+
+    An existing run is never overwritten. A held-out run must first pass the freeze gate and
+    may run only once.
+    """
     run_dir = run_directory(dependencies.output_root, request.split, request.run_name)
     if (run_dir / "manifest.json").exists():
         raise WorkflowError(f"Run {request.run_name} already exists; executions are never overwritten")
@@ -244,6 +250,7 @@ def _selected_cases(dataset: DatasetBundle, case_ids: tuple[str, ...] | None) ->
 
 def _new_manifest(request: RunRequest, dependencies: WorkflowDependencies, services, runtime: dict,
                   dataset: DatasetBundle, cases: list, approved: ApprovedFreeze | None) -> dict:
+    """Create the run manifest: dataset fingerprint, runtime identities, case order and phase states."""
     case_ids = [case.question_id for case in cases]
     order = execution_order(case_ids, list(request.modes))
     manifest = {
@@ -387,7 +394,7 @@ def judge_execution(provider, execution: dict, reference) -> dict:
     final = execution["requests"][-1]
     result = final.get("result")
     record: dict = {"answer": None, "rewrite": None}
-    if result is not None and result["status"] == "answered":
+    if result is not None and result["status"] in CLAIM_STATUSES:
         try:
             verdict, metadata = judge_answer(provider, question=reference.question,
                                              prior_user_turns=reference.prior_user_turns,
@@ -423,6 +430,7 @@ def _stored_judgements(path: Path, expected: list[str], quarantine: bool = True)
 
 
 def judge(request: RunRequest, dependencies: WorkflowDependencies) -> dict:
+    """Phase 2: score stored answers with the local rubric judge. Resumable: judged cases are skipped."""
     context = scoring_context(request, dependencies)
     check_endpoints({"judge": dependencies.endpoints["judge"]})
     path = context.run_dir / "judgements.jsonl"
@@ -521,6 +529,7 @@ def stored_ragas_scores(path: Path, expected_ids: list[str], quarantine: bool = 
 
 
 def ragas(request: RunRequest, dependencies: WorkflowDependencies) -> dict:
+    """Phase 3: score stored answers with RAGAS in the separate evaluation environment."""
     context = scoring_context(request, dependencies)
     check_endpoints({"ragas": dependencies.endpoints["ragas"]})
     identity = ragas_identity(context.manifest, dependencies.evaluator_section())
@@ -629,6 +638,7 @@ def score_run(context: ScoringContext, cutoffs: tuple[int, ...], *,
 
 
 def report(request: RunRequest, dependencies: WorkflowDependencies) -> str:
+    """Phase 4: recompute per-case scores and aggregates from stored files and write the report."""
     context = scoring_context(request, dependencies)
     cases, aggregates, usage = score_run(context, dependencies.retrieval_cutoffs)
     case_scores_path = context.run_dir / "case_scores.jsonl"
@@ -649,7 +659,7 @@ def report(request: RunRequest, dependencies: WorkflowDependencies) -> str:
 
 # ----------------------------------------------------------------------------- orchestration
 
-def run(request: RunRequest, dependencies: WorkflowDependencies) -> None:
+def run_evaluation(request: RunRequest, dependencies: WorkflowDependencies) -> None:
     """Run one phase, or all phases in order; a completed execution is reused, never repeated."""
     validate_request(request)
     phases = list(PHASES) if request.phase == "all" else [request.phase]

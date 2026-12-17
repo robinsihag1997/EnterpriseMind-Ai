@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from enterprisemind.evaluation.dataset import (DatasetError, HeldOutAuthorization, HeldOutGateError,
-                                               check_held_out_gate, load_development_dataset, load_held_out_dataset)
+from enterprisemind.evaluation.datasets.dataset import (DatasetError, load_development_dataset, load_held_out_dataset)
+from enterprisemind.evaluation.datasets.freeze import HeldOutAuthorization, HeldOutGateError, check_held_out_gate
 from enterprisemind.evaluation.models import CaseInput
 from freeze_fixtures import synthetic_runtime, write_freeze
 

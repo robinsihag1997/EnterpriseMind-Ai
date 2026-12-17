@@ -26,19 +26,19 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from enterprisemind.core.config import (load_answering_settings, load_evaluation_settings,  # noqa: E402
+from enterprisemind.core.config import (load_chat_settings, load_evaluation_settings,  # noqa: E402
                                         load_index_settings)
-from enterprisemind.evaluation.dataset import load_development_dataset  # noqa: E402
-from enterprisemind.evaluation.endpoints import (installed_model_digest, isolate_from_proxies,  # noqa: E402
+from enterprisemind.evaluation.datasets.dataset import load_development_dataset  # noqa: E402
+from enterprisemind.evaluation.execution.endpoints import (installed_model_digest, isolate_from_proxies,  # noqa: E402
                                                  proxy_free_environment)
-from enterprisemind.evaluation.freeze import (assistant_section, data_section, evaluator_environment,  # noqa: E402
+from enterprisemind.evaluation.datasets.freeze import (assistant_section, data_section, evaluator_environment,  # noqa: E402
                                               evaluator_section, ragas_embedding_identity)
-from enterprisemind.evaluation.manifest import (code_fingerprints, corpus_fingerprint, effective_settings,  # noqa: E402
+from enterprisemind.evaluation.datasets.manifest import (code_fingerprints, corpus_fingerprint, effective_settings,  # noqa: E402
                                                 freeze_fingerprint, index_state, integrity_snapshot,
                                                 model_identities, prompt_fingerprints, resource_snapshot)
 from enterprisemind.evaluation.workflow import (ALL_MODES, RunRequest, WorkflowDependencies,  # noqa: E402
-                                                WorkflowError, run, validate_request)
-from enterprisemind.generation.factory import create_generation_provider  # noqa: E402
+                                                WorkflowError, run_evaluation, validate_request)
+from enterprisemind.generation.ollama import create_generation_provider  # noqa: E402
 from enterprisemind.services.factory import build_application_services  # noqa: E402
 
 # Generic warm-up question, not a dataset case; its result is recorded as cold start only.
@@ -73,6 +73,9 @@ def describe_run(services, evaluation, index_settings) -> dict:
 
 
 def build_dependencies(config_path: Path) -> WorkflowDependencies:
+    chat, _ = load_chat_settings(config_path)
+    if chat.mode != "offline" or chat.intent != chat.answer or chat.understanding != chat.answer:
+        raise WorkflowError("Evaluation requires the existing shared offline Ollama configuration")
     evaluation = load_evaluation_settings(config_path)
     index_settings = load_index_settings(config_path)
     evaluation_root = index_settings.ingestion.evaluation
@@ -131,8 +134,8 @@ def build_dependencies(config_path: Path) -> WorkflowDependencies:
 
 
 def services_generation_url(config_path: Path) -> str:
-    generation, _ = load_answering_settings(config_path)
-    return generation.base_url
+    chat, _ = load_chat_settings(config_path)
+    return chat.answer.base_url or ""
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -161,7 +164,7 @@ def main() -> int:
                          confirmation=arguments.confirm_held_out, command=" ".join(sys.argv))
     try:
         validate_request(request)  # refuse unsafe requests before any configuration or model is loaded
-        run(request, build_dependencies(arguments.config.resolve()))
+        run_evaluation(request, build_dependencies(arguments.config.resolve()))
     except (WorkflowError, PermissionError) as error:
         print(f"Refused: {error}", file=sys.stderr)
         return 2

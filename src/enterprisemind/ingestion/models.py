@@ -1,4 +1,9 @@
-"""Validated immutable snapshots, provenance and ingestion state contracts."""
+"""Data passed between the ingestion steps, from captured file bytes to the planned index.
+
+Every model is immutable and rejects unknown fields, so a value cannot be changed or mistyped
+after it has been checked. Source provenance (file, section, page) travels with every chunk so
+that answers can cite it later.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +12,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from enterprisemind.core.config import ProcessingConfig
-from .hashing import chunk_identity, content_identity, document_identity, normalize_source_path, sha256_bytes
+from enterprisemind.ingestion.processing.hashing import chunk_identity, content_identity, document_identity, normalize_source_path, sha256_bytes
 
 
 class FrozenModel(BaseModel):
@@ -16,6 +21,7 @@ class FrozenModel(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+# One problem with one file (or the whole folder) at a named ingestion stage.
 class IngestionError(FrozenModel):
     source_path: str
     stage: Literal["discovery", "read", "load", "chunk"]
@@ -43,6 +49,7 @@ class FileSnapshot(FrozenModel):
         return sha256_bytes(self.content)
 
 
+# Every file captured in one scan; ``complete`` is False when any file or folder could not be read.
 class CorpusSnapshot(FrozenModel):
     corpus_id: str
     files: tuple[FileSnapshot, ...] = ()
@@ -59,6 +66,7 @@ class CorpusSnapshot(FrozenModel):
         return self
 
 
+# Provenance of one source file: path, type, file hash and, when present, policy ID and version.
 class SourceMetadata(FrozenModel):
     document_id: str
     source_path: str
@@ -80,6 +88,7 @@ class SourceMetadata(FrozenModel):
         return self
 
 
+# One section of a document: its text, heading and (for PDFs) real page number.
 class Section(FrozenModel):
     text: str
     section_index: int = Field(ge=0)
@@ -94,11 +103,13 @@ class Section(FrozenModel):
         return self
 
 
+# One parsed file: its provenance plus its sections in reading order.
 class LoadedDocument(FrozenModel):
     metadata: SourceMetadata
     sections: tuple[Section, ...]
 
 
+# Provenance of one chunk: the file's metadata plus its section and position in that section.
 class ChunkMetadata(SourceMetadata):
     section_index: int = Field(ge=0)
     piece_index: int = Field(ge=0)
@@ -113,6 +124,7 @@ class ChunkMetadata(SourceMetadata):
         return self
 
 
+# The unit that is embedded, searched and cited: text, content hash, occurrence ID and provenance.
 class Chunk(FrozenModel):
     text: str = Field(min_length=1)
     content_hash: str
@@ -130,6 +142,7 @@ class Chunk(FrozenModel):
         return self
 
 
+# One document's chunks, as stored in the manifest of an index generation.
 class DocumentRecord(FrozenModel):
     metadata: SourceMetadata
     chunks: tuple[Chunk, ...]
@@ -180,6 +193,7 @@ class Manifest(FrozenModel):
 CHANGE_CATEGORIES = ("new", "modified", "unchanged", "deleted", "reprocess")
 
 
+# Document IDs grouped by what happened since the last published index.
 class DocumentChanges(FrozenModel):
     new: tuple[str, ...] = ()
     modified: tuple[str, ...] = ()

@@ -1,1 +1,1 @@
-"""Document preparation and candidate-only incremental planning."""
+"""Turn source files into checked, hashed chunks and work out what changed since the last index."""

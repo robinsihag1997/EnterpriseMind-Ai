@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from enterprisemind.evaluation.manifest import corpus_fingerprint
+from enterprisemind.evaluation.datasets.manifest import corpus_fingerprint
 from enterprisemind.evaluation.models import CaseInput, CaseReference, ExpectedEvidence
-from enterprisemind.evaluation.ragas_export import ragas_samples
-from enterprisemind.evaluation.runner import (EvaluationRunner, IntegrityGuard, RunIntegrityError, execution_order,
+from enterprisemind.evaluation.assessment.ragas_export import ragas_samples
+from enterprisemind.evaluation.execution.runner import (EvaluationRunner, IntegrityGuard, RunIntegrityError, execution_order,
                                               verify_generation)
 from enterprisemind.retrieval.models import RankedChunk, RetrievalResult
 from fakes import ROOT, policy_hit
@@ -26,7 +26,7 @@ class StageRetriever:
         self.calls: list[tuple[str, str]] = []
         self.results: list[RetrievalResult] = []
 
-    def retrieve(self, question: str, mode: str) -> RetrievalResult:
+    def retrieve_documents(self, question: str, mode: str, *, pinned=None) -> RetrievalResult:
         self.calls.append((question, mode))
         hit = policy_hit(content_hash="h" * 64)
         other = RankedChunk(chunk_id="occurrence-2", text="Unrelated travel text.",
@@ -73,7 +73,8 @@ def test_conversational_case_replays_user_turns_through_the_real_pipeline(tmp_pa
     history = execution.requests[1]["history_supplied"]
     assert history[0]["original_question"] == "Is MFA mandatory?"
     assert history[0]["answer_text"] == "Passwords need at least 14 characters."  # the system's own answer
-    assert len(provider.calls_for("RouterDraft")) == 2  # every turn is routed once
+    # Every turn runs each routing stage once.
+    assert len(provider.calls_for("IntentDraft")) == 2 and len(provider.calls_for("UnderstandingDraft")) == 2
 
 
 def test_reference_answers_and_authored_history_never_reach_model_prompts(tmp_path: Path) -> None:

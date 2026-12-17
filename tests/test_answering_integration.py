@@ -21,7 +21,7 @@ def test_real_qwen_grounded_citations(real_answering) -> None:
     for citation in result.citations:
         assert citation.source.generation_id == result.generation_id
         assert citation.quotations
-    assert result.generation_model.model == "qwen2.5:7b" and result.token_usage["eval_count"] > 0
+    assert result.generation_model.model == "qwen2.5:14b" and result.token_usage["eval_count"] > 0
 
 
 def test_real_qwen_abstains_on_unsupported_salary(real_answering) -> None:

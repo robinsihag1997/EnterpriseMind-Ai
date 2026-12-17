@@ -1,1 +1,1 @@
-"""Streamlit Employee Knowledge Assistant (Module 7): presentation over ConversationPipeline."""
+"""The Streamlit interface: the AI assistant chat and the document dashboard."""

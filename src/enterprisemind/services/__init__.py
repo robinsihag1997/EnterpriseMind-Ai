@@ -1,1 +1,1 @@
-"""Application-level construction and lifecycle of reusable services."""
+"""Create the shared application objects once, check readiness, and manage uploaded documents."""

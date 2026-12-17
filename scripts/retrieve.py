@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from enterprisemind.core.config import load_index_settings, load_retrieval_settings
-from enterprisemind.embeddings.factory import create_embedding_provider
+from enterprisemind.embeddings.ollama import create_embedding_provider
 from enterprisemind.retrieval.pipeline import RetrievalPipeline
 from enterprisemind.retrieval.reranker import CrossEncoderScorer
 
@@ -28,7 +28,7 @@ def main() -> int:
         provider = create_embedding_provider(index.embeddings)
         scorer = CrossEncoderScorer(reranker) if arguments.mode == "reranked" else None
         pipeline = RetrievalPipeline(index, retrieval, provider, scorer=scorer)
-        result = pipeline.retrieve(arguments.question, arguments.mode)
+        result = pipeline.retrieve_documents(arguments.question, arguments.mode)
         print(result.model_dump_json(indent=2))
         return 0
     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:

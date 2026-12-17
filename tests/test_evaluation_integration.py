@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 
 from enterprisemind.core.config import load_evaluation_settings, load_index_settings
-from enterprisemind.evaluation.dataset import load_development_dataset
-from enterprisemind.evaluation.judge import judge_answer
-from enterprisemind.evaluation.manifest import integrity_snapshot
-from enterprisemind.evaluation.runner import EvaluationRunner, verify_generation
-from enterprisemind.generation.factory import create_generation_provider
+from enterprisemind.evaluation.datasets.dataset import load_development_dataset
+from enterprisemind.evaluation.assessment.judge import judge_answer
+from enterprisemind.evaluation.datasets.manifest import integrity_snapshot
+from enterprisemind.evaluation.execution.runner import EvaluationRunner, verify_generation
+from enterprisemind.generation.ollama import create_generation_provider
 from enterprisemind.services.factory import build_application_services
 
 ROOT = Path(__file__).resolve().parents[1]

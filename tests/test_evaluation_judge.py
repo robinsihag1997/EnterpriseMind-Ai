@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from enterprisemind.evaluation.judge import (AnswerJudgement, JudgeFailure, judge_answer, judge_rewrite,
+from enterprisemind.evaluation.assessment.judge import (AnswerJudgement, JudgeFailure, judge_answer, judge_rewrite,
                                              semantic_citation_correctness)
 from enterprisemind.generation.base import GenerationUnavailableError
 from enterprisemind.generation.models import GenerationResponse
@@ -14,6 +14,7 @@ CLAIMS = [{"text": "Passwords need 14 characters.", "evidence": [{"label": "E1",
           {"text": "MFA is mandatory.", "evidence": [{"label": "E1", "quote": "multi-factor authentication"}]}]
 
 
+# Scripted judge model: returns the given outputs in order and records every prompt.
 class JudgeProvider:
     def __init__(self, outputs: list) -> None:
         self.outputs = list(outputs)

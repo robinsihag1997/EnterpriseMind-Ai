@@ -1,18 +1,25 @@
-"""Load and validate config.yaml for ingestion (Module 2) and indexing (Module 3)."""
+"""Load ``config.yaml`` and check every setting before any model or index is used.
+
+Each section becomes a frozen Pydantic model, so a typo or an impossible value (for example an
+overlap larger than the chunk size) stops the program at start-up with a clear message.
+"""
 
 from __future__ import annotations
 
 from importlib.metadata import version
 import os
 from pathlib import Path
+import re
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 import yaml
 
-from enterprisemind.ingestion.hashing import hash_structure
+from enterprisemind.ingestion.processing.hashing import hash_structure
 
 
+LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR")
 # Packages whose version can change extracted text or chunk boundaries.
 PROCESSING_PACKAGES = ("pypdf", "python-docx", "langchain-core", "langchain-text-splitters")
 
@@ -25,7 +32,13 @@ def _parser_versions() -> tuple[tuple[str, str], ...]:
 
 
 class ProcessingConfig(BaseModel):
-    """All settings that affect canonical text, provenance or chunk boundaries."""
+    """Settings that change the text or the chunk boundaries.
+
+    ``chunk_size`` (800 characters) keeps a chunk around one policy rule or paragraph: big enough to
+    be understood alone, small enough that five chunks fit in the model's prompt. ``chunk_overlap``
+    (100) repeats the end of one chunk at the start of the next, so a sentence cut at the boundary
+    is still complete in one of them. Any change here changes the fingerprint and forces re-chunking.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     strategy: Literal["section_aware_recursive"] = "section_aware_recursive"
@@ -59,7 +72,7 @@ class IngestionSettings(BaseModel):
 
 
 class EmbeddingSettings(BaseModel):
-    """Module 3 embedding request settings; the model digest is resolved at runtime."""
+    """Embedding model settings; the installed model digest is read and checked at runtime."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     provider: Literal["ollama"] = "ollama"
@@ -104,8 +117,24 @@ class IndexSettings(BaseModel):
     storage: StorageSettings
 
 
+class LexicalSettings(BaseModel):
+    """Derived BM25 processing; original published evidence is never rewritten."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    # "legacy": lower-cased words; "english_snowball_v1": also stems words ("approvals" -> "approv").
+    normalization: Literal["legacy", "english_snowball_v1"] = "legacy"
+
+
 class RetrievalSettings(BaseModel):
-    """Initial candidate counts, not evaluated optimal values."""
+    """How many passages each retrieval step keeps (starting values, not tuned optima).
+
+    * ``semantic_top_k`` (10): passages taken from the embedding (meaning) search.
+    * ``keyword_top_k`` (10): passages taken from the BM25 (exact word) search.
+    * ``rrf_constant`` (60): the standard Reciprocal Rank Fusion constant; a larger value makes the
+      difference between rank 1 and rank 2 matter less.
+    * ``rerank_candidates`` (15): fused passages the cross-encoder scores (it is slow, so not all).
+    * ``final_context_chunks`` (5): passages given to the answer model.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     fusion: Literal["rrf"] = "rrf"
@@ -114,6 +143,7 @@ class RetrievalSettings(BaseModel):
     rrf_constant: int = Field(default=60, gt=0, strict=True)
     rerank_candidates: int = Field(default=15, gt=0, strict=True)
     final_context_chunks: int = Field(default=5, gt=0, strict=True)
+    lexical: LexicalSettings = Field(default_factory=LexicalSettings)
 
     @model_validator(mode="after")
     def valid_counts(self) -> RetrievalSettings:
@@ -149,14 +179,14 @@ def load_retrieval_settings(config_path: Path) -> tuple[RetrievalSettings, Reran
 
 
 class GenerationSettings(BaseModel):
-    """Single-turn Ollama settings; output/context allowances are explicit."""
+    """Chat settings shared by answering and routing."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
-    provider: Literal["ollama"] = "ollama"
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False, hide_input_in_errors=True)
+    provider: Literal["ollama", "openai", "google", "anthropic", "openai_compatible"] = "ollama"
     name: str = Field(min_length=1, pattern=r"^\S+$")
-    base_url: str = Field(pattern=r"^https?://[^\s/]+(:\d+)?/?$")
+    base_url: str | None = None
     expected_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
-    temperature: float = Field(default=0.0, ge=0, le=2)
+    temperature: float | None = Field(default=None, ge=0, le=2)
     context_window: int = Field(default=8192, ge=1024, strict=True)
     output_tokens: int = Field(default=1024, gt=0, strict=True)
     timeout_seconds: float = Field(default=180, gt=0)
@@ -166,67 +196,102 @@ class GenerationSettings(BaseModel):
 
     @model_validator(mode="after")
     def valid_output_allowance(self) -> GenerationSettings:
+        """Check the settings that depend on each other, and on the chosen provider.
+
+        Ollama needs a plain origin URL and defaults to temperature 0; only Ollama can pin a
+        model digest; only an OpenAI-compatible provider takes a custom URL. Raises ValueError.
+        """
         if self.output_tokens >= self.context_window:
             raise ValueError("output_tokens must be smaller than context_window")
+        if self.provider == "ollama":
+            if not self.base_url or not re.fullmatch(r"https?://[^\s/@?#]+/?", self.base_url):
+                raise ValueError("Ollama needs a base URL containing only an origin")
+            if self.temperature is None:
+                object.__setattr__(self, "temperature", 0.0)
+        elif self.expected_digest is not None:
+            raise ValueError("Only Ollama supports a SHA-256 model digest")
+        elif (self.base_url is not None) != (self.provider == "openai_compatible"):
+            raise ValueError("A custom base URL is required only for OpenAI-compatible chat")
+        elif self.provider == "anthropic" and self.temperature is not None and self.temperature > 1:
+            raise ValueError("Anthropic temperature must be at most 1")
+        return self
+
+
+class ChatSettings(BaseModel):
+    """Resolved model settings for the three interactive stages."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
+    mode: Literal["offline", "hybrid"] = "offline"
+    intent: GenerationSettings
+    understanding: GenerationSettings
+    answer: GenerationSettings
+
+    @model_validator(mode="after")
+    def offline_uses_loopback(self) -> ChatSettings:
+        for settings in (self.intent, self.understanding, self.answer):
+            if self.mode == "offline" and settings.provider != "ollama":
+                raise ValueError("Offline chat requires Ollama for every stage")
+            if settings.provider == "ollama" and urlsplit(settings.base_url or "").hostname not in (
+                "127.0.0.1", "localhost", "::1"
+            ):
+                raise ValueError("Ollama chat must use a loopback address")
         return self
 
 
 class AnsweringSettings(BaseModel):
-    """Whole-chunk budgeting with a conservative byte estimate, never text slicing."""
+    """Settings for building the answer prompt and checking the answer.
+
+    ``max_evidence_bytes`` (5,000) caps the evidence text; ``prompt_reserve_tokens`` (512) leaves room
+    for the instructions; ``repair_attempts`` (1) lets the model fix a rejected answer once.
+    Passages are always added whole, never cut in the middle.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     max_evidence_bytes: int = Field(default=5000, gt=0, strict=True)
     prompt_reserve_tokens: int = Field(default=512, gt=0, strict=True)
     repair_attempts: int = Field(default=1, ge=0, le=1, strict=True)
-    # Module 8: selectable generation prompt; v3 is the original Module 5-7 prompt.
+    # v10 is selected in config.yaml. The reference candidate is unapproved and opt-in only.
     prompt_version: Literal["grounded-single-turn-v3", "grounded-single-turn-v4",
-                            "grounded-single-turn-v5", "grounded-single-turn-v6"] = "grounded-single-turn-v3"
-    # Module 8: UTF-8 bytes counted as one estimated prompt token. 1.0 is the original rule;
-    # values up to 4.0 are allowed, below the smallest measured ratio (5.41), so the
-    # estimate stays an over-estimate and the context window is never silently exceeded.
-    estimate_bytes_per_token: float = Field(default=1.0, ge=1.0, le=4.0)
+                            "grounded-single-turn-v5", "grounded-single-turn-v6",
+                            "grounded-single-turn-v7", "grounded-single-turn-v8",
+                            "grounded-single-turn-v9", "grounded-single-turn-v10",
+                            "grounded-reference-v1"] = "grounded-single-turn-v3"
+    # "conservative_bytes" counts one token per UTF-8 byte of the whole request (default).
+    # "calibrated_payload" counts only the text sent to the model; see generation/context.py.
+    context_budget_mode: Literal["conservative_bytes", "calibrated_payload"] = "conservative_bytes"
+    # Letters and spaces per estimated token in calibrated mode; every other byte counts as
+    # one token. At most 3.5, below the smallest audited whole-prompt ratio (3.81).
+    calibrated_letters_per_token: float = Field(default=3.0, ge=1.0, le=3.5)
+    # Reject reliably detected number, date, unit and negation errors (one bounded repair).
+    consistency_checks: bool = Field(default=False, strict=True)
 
 
 class MemorySettings(BaseModel):
-    """Bounded, process-local conversation memory; initial defaults, not evaluated optima.
+    """Limits for the in-memory conversation history (starting values, not tuned optima).
 
-    Classification sees no semantic history. Search understanding receives recent and
-    semantic context upfront, capped by ``max_history_turns`` and the prompt budget.
-    ``max_history_expansions`` remains a legacy configuration key; the two-stage router
-    never makes an expansion call. ``rewrite_enabled: false`` skips model routing.
+    * ``max_history_turns`` (10): earlier questions kept per session.
+    * ``max_history_bytes`` (8,000) and ``max_question_bytes`` (2,000): size limits, so one long
+      conversation cannot fill the rewrite prompt.
+    * ``max_standalone_questions`` (3): search questions one message may become.
+    * ``max_sessions`` (100): browser sessions kept; the least recently used one is dropped first.
+
+    The classifier sees no history. The rewrite step gets the newest turns that fit its prompt.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     persistence: Literal["in_memory"] = "in_memory"
-    initial_history_turns: int = Field(default=3, gt=0, le=20, strict=True)
     max_history_turns: int = Field(default=10, gt=0, le=20, strict=True)
-    semantic_history_top_k: int = Field(default=2, ge=0, le=20, strict=True)
-    max_history_expansions: int = Field(default=1, ge=0, le=1, strict=True)
     max_standalone_questions: int = Field(default=3, gt=0, le=5, strict=True)
     max_history_bytes: int = Field(default=8000, gt=0, strict=True)
     max_question_bytes: int = Field(default=2000, gt=0, strict=True)
     rewrite_enabled: bool = Field(default=True, strict=True)
     max_sessions: int = Field(default=100, gt=0, strict=True)
 
-    @model_validator(mode="before")
-    @classmethod
-    def accept_legacy_window_name(cls, values: object) -> object:
-        # Older configs used ``history_window_turns`` for the retained-turn limit.
-        if not isinstance(values, dict) or "history_window_turns" not in values:
-            return values
-        if "max_history_turns" in values:
-            raise ValueError("Use max_history_turns or the legacy history_window_turns, not both")
-        updated = dict(values)
-        updated["max_history_turns"] = updated.pop("history_window_turns")
-        return updated
-
     @model_validator(mode="after")
     def limits_are_consistent(self) -> MemorySettings:
         # A turn stored without its answer keeps two questions; that must always fit.
         if self.max_history_bytes < 2 * self.max_question_bytes:
             raise ValueError("max_history_bytes must be at least twice max_question_bytes")
-        if self.initial_history_turns > self.max_history_turns:
-            raise ValueError("initial_history_turns cannot exceed max_history_turns")
         return self
 
 
@@ -241,6 +306,15 @@ class DashboardSettings(BaseModel):
 
 def load_dashboard_settings(config_path: Path) -> DashboardSettings:
     return DashboardSettings(**_read_config(config_path).get("dashboard", {}))
+
+
+def load_log_level(config_path: Path) -> str:
+    """Return the validated ``logging.level``; INFO when it is not configured."""
+    logging_settings = _read_config(config_path).get("logging") or {}
+    level = logging_settings.get("level", "INFO")
+    if level not in LOG_LEVELS:
+        raise ValueError(f"logging.level must be one of {', '.join(LOG_LEVELS)}")
+    return level
 
 
 def load_memory_settings(config_path: Path) -> MemorySettings:
@@ -263,7 +337,7 @@ class RagasSettings(BaseModel):
 
 
 class EvaluationSettings(BaseModel):
-    """Module 8 settings, used only by evaluation scripts, never by the assistant."""
+    """Evaluation settings, used only by the evaluation scripts, never by the assistant."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     modes: tuple[Literal["baseline", "hybrid", "reranked"], ...]
@@ -284,6 +358,8 @@ def load_evaluation_settings(config_path: Path) -> EvaluationSettings:
     ragas["python"] = _resolve_path(base, ragas["python"])
     raw["ragas"] = ragas
     judge = dict(raw["judge"])
+    if judge.get("provider", "ollama") != "ollama":
+        raise ValueError("The evaluation judge uses the existing Ollama configuration in Phase 1")
     judge["base_url"] = _environment_override("ENTERPRISEMIND_OLLAMA_BASE_URL") or judge["base_url"]
     raw["judge"] = judge
     return EvaluationSettings(**raw)
@@ -291,15 +367,38 @@ def load_evaluation_settings(config_path: Path) -> EvaluationSettings:
 
 def load_answering_settings(config_path: Path) -> tuple[GenerationSettings, AnsweringSettings]:
     """Validate generation and budgeting before loading models or reading indexes."""
+    chat, answering = load_chat_settings(config_path)
+    return chat.answer, answering
+
+
+def load_chat_settings(config_path: Path) -> tuple[ChatSettings, AnsweringSettings]:
+    """Resolve YAML defaults, the shared model and optional per-stage overrides."""
     data = _read_config(config_path)
-    generation = dict(data["models"]["generation"])
-    generation["name"] = _environment_override("ENTERPRISEMIND_GENERATION_MODEL") or generation["name"]
-    generation["base_url"] = _environment_override("ENTERPRISEMIND_OLLAMA_BASE_URL") or generation["base_url"]
-    model = GenerationSettings(**generation)
+    models = data["models"]
+    mode = _environment_override("ENTERPRISEMIND_CHAT_MODE") or data.get("chat", {}).get("mode", "offline")
+    shared = dict(models["generation"])
+    shared["name"] = _environment_override("ENTERPRISEMIND_GENERATION_MODEL") or shared["name"]
+    resolved = {}
     answering = AnsweringSettings(**data["answering"])
-    if model.output_tokens + answering.prompt_reserve_tokens >= model.context_window:
-        raise ValueError("Output allowance and prompt reserve exhaust the context window")
-    return model, answering
+    for stage in ("intent", "understanding", "answer"):
+        override = models.get(stage, {})
+        # A different provider must supply its own model and provider-specific options.
+        shared_provider = shared.get("provider", "ollama")
+        if override.get("provider", shared_provider) != shared_provider:
+            options = dict(override)
+        else:
+            options = {**shared, **override}
+            if options["name"] != shared["name"] and "expected_digest" not in override:
+                options.pop("expected_digest", None)
+        if options.get("provider", "ollama") == "ollama":
+            endpoint = _environment_override("ENTERPRISEMIND_OLLAMA_BASE_URL")
+            if endpoint:
+                options["base_url"] = endpoint
+        model = GenerationSettings(**options)
+        if model.output_tokens + answering.prompt_reserve_tokens >= model.context_window:
+            raise ValueError(f"{stage}: output allowance and prompt reserve exhaust the context window")
+        resolved[stage] = model
+    return ChatSettings(mode=mode, **resolved), answering
 
 
 def _environment_override(name: str) -> str | None:
@@ -332,7 +431,9 @@ def _embedding_settings(models: dict) -> EmbeddingSettings:
     # Without its own base_url, the embedding model uses the shared Ollama endpoint.
     raw["base_url"] = (_environment_override("ENTERPRISEMIND_OLLAMA_BASE_URL")
                        or configured_url
-                       or models["generation"]["base_url"])
+                       or (models["generation"].get("base_url")
+                           if models["generation"].get("provider", "ollama") == "ollama" else None)
+                       or "http://127.0.0.1:11434")
 
     # A null YAML value means "use the validated default".
     values = {}

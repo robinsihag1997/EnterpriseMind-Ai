@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from enterprisemind.generation.models import COMPLETED_STATUSES
 from enterprisemind.pipelines.answering import AnsweringPipeline
 from enterprisemind.services.factory import build_answering_pipeline
 
@@ -42,7 +43,7 @@ def main() -> int:
                 print(f"Error: {result.error}", file=sys.stderr)
             print(f"Mode: {result.retrieval_mode}; generation: {result.generation_id}")
             print(f"Timing (s): {json.dumps(result.timings_seconds)}; tokens: {result.token_usage}")
-        return 0 if result.status in ("answered", "insufficient_evidence") else 1
+        return 0 if result.status in COMPLETED_STATUSES else 1
     except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
         print(json.dumps({"status": "operational_error", "error": str(error)}), file=sys.stderr)
         return 1

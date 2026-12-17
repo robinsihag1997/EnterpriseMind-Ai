@@ -1,11 +1,11 @@
-"""Per-browser conversation state, kept apart from the shared ApplicationServices.
+"""Chat state for one browser tab, kept apart from the shared application objects.
 
-Streamlit gives every browser session its own ``session_state``. This module keeps one
-``BrowserConversation`` there: the server-generated memory session ID, the displayed
-transcript and a revision counter. It imports no Streamlit, so it is unit-testable.
+Streamlit gives every browser session its own ``session_state``. This module stores one
+``BrowserConversation`` there: the memory session ID, the transcript shown on screen and a
+revision counter. It does not import Streamlit, so it can be unit-tested.
 
-The displayed transcript is presentation only. It is never sent back to the model: the
-bounded memory store (Module 6) is the only conversation context the rewriter sees.
+The transcript on screen is for display only. It is never sent to the model: the memory store
+is the only conversation history the rewriter sees.
 """
 
 from collections.abc import MutableMapping
@@ -14,11 +14,13 @@ import threading
 import time
 from typing import Protocol
 
+from enterprisemind.core.config import GenerationSettings
 from enterprisemind.memory.models import ConversationResult
 from enterprisemind.memory.store import UnknownSessionError
 from enterprisemind.pipelines.answering import ServicesClosedError
-from enterprisemind.pipelines.conversation import StaleRequestError
+from enterprisemind.pipelines.conversation import StaleRequestError, UnexpectedRequestError
 from enterprisemind.retrieval.models import RetrievalMode
+from enterprisemind.retrieval.pipeline import QuestionValidationError
 
 # Explicit retention limit for the displayed transcript (not the rewriting memory window).
 MAX_DISPLAYED_EXCHANGES = 30
@@ -28,6 +30,8 @@ EXPIRED_NOTICE = ("Your previous conversation expired because the server release
                   "Your last question was not sent; please ask it again as a complete question.")
 SERVICES_CLOSED_NOTICE = ("The assistant service was restarted while your question was waiting. "
                           "Your question was not answered; please ask it again.")
+UNEXPECTED_NOTICE = ("Your question was not answered because of an unexpected internal error. Please ask it again. "
+                     "If it repeats, look up reference {request_id} in the server log.")
 
 
 class MemoryStore(Protocol):
@@ -51,12 +55,15 @@ class ChatExchange:
 
     ``result`` keeps its own citations and generation ID, so later reruns never resolve old
     citations against a newer index. ``ui_elapsed_seconds`` is measured around the
-    ``ask`` call on the server, including any wait for the shared request lock.
+    ``ask`` call on the server, including any wait for the shared request lock. ``models`` are
+    the stage settings active when the question was asked, so an old answer keeps showing the
+    models that produced it after the settings change.
     """
 
     question: str
     result: ConversationResult
     ui_elapsed_seconds: float
+    models: dict[str, GenerationSettings] = field(default_factory=dict)
 
 
 @dataclass
@@ -93,7 +100,7 @@ def reset_conversation(conversation: BrowserConversation, memory: MemoryStore) -
 
 
 def _replace_expired_session(conversation: BrowserConversation, memory: MemoryStore, revision: int) -> None:
-    """M6-11: never reuse the old ID or show the old transcript as remembered context."""
+    """Give an expired session a new ID and an empty transcript, so old messages never look remembered."""
     with conversation.lock:
         if conversation.revision != revision:
             return  # a reset already replaced the session
@@ -111,14 +118,14 @@ def _set_notice_if_current(conversation: BrowserConversation, revision: int, not
 
 def ask_question(conversation: BrowserConversation, pipeline: Asker, memory: MemoryStore, question: str,
                  mode: RetrievalMode, *, clarification_for: str | None = None,
+                 models: dict[str, GenerationSettings] | None = None,
                  clock=time.perf_counter) -> ChatExchange | None:
-    """Send one question through ConversationPipeline.ask and record the result once.
+    """Send one question through ``ConversationPipeline.ask`` and record the result once.
 
-    Returns None when nothing should be displayed: invalid input (the reason is put in
-    ``notice``), an expired session (M6-11), closed services (M7-02), a request that was
-    still queued when this conversation was reset (M7-01, refused by the pipeline), or a
-    result that finished after a reset or replacement (M6-10, revision check). Notices are
-    written only if the revision is unchanged, so a stale error cannot reappear after reset.
+    Returns None when nothing should be displayed: invalid input (the reason goes to ``notice``), an
+    internal error (``notice`` gives a log reference), an expired session, closed services, a request
+    that was still waiting when the conversation was reset, or a result that finished after a reset.
+    A notice is written only if the revision is unchanged, so an old error cannot reappear after reset.
     """
     with conversation.lock:
         session_id = conversation.session_id
@@ -138,11 +145,15 @@ def ask_question(conversation: BrowserConversation, pipeline: Asker, memory: Mem
     except ServicesClosedError:
         _set_notice_if_current(conversation, revision, SERVICES_CLOSED_NOTICE)
         return None
-    except ValueError as error:
-        # Validation messages are fixed application text (empty or oversized question).
+    except QuestionValidationError as error:
+        # Fixed application text (empty or oversized question, changed clarification).
         _set_notice_if_current(conversation, revision, str(error))
         return None
-    exchange = ChatExchange(question=question, result=result, ui_elapsed_seconds=clock() - started)
+    except UnexpectedRequestError as error:
+        _set_notice_if_current(conversation, revision, UNEXPECTED_NOTICE.format(request_id=error.request_id))
+        return None
+    exchange = ChatExchange(question=question, result=result, ui_elapsed_seconds=clock() - started,
+                            models=dict(models or {}))
     with conversation.lock:
         if conversation.revision != revision or conversation.session_id != session_id:
             return None  # stale: the conversation was reset or replaced while this ran

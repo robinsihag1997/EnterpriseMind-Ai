@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from enterprisemind.evaluation.freeze import freeze_fingerprint_v2
+from enterprisemind.evaluation.datasets.freeze import freeze_fingerprint_v2
 
 APPROVED_AT = "2026-12-01T10:00:00+00:00"
 

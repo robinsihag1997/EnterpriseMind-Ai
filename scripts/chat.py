@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from enterprisemind.memory.models import ConversationResult
 from enterprisemind.memory.store import UnknownSessionError
+from enterprisemind.pipelines.conversation import UnexpectedRequestError
 from enterprisemind.services.factory import build_application_services
 
 HELP_TEXT = "Commands: /reset (clear this conversation), /cancel (drop a pending clarification), /exit (quit), /help"
@@ -42,14 +43,11 @@ def print_citations(result: ConversationResult) -> None:
 
 
 def print_routing(result: ConversationResult) -> None:
-    """Routing decisions; confidence is the model's own uncalibrated estimate."""
+    """Decisions of the two routing stages (intent, then search understanding)."""
     rewrite = result.rewrite
     print(f"  - original question: {result.original_question}")
-    print(f"  - intent: {rewrite.intent} (model-reported confidence: {rewrite.confidence}); route: {rewrite.route}")
-    print(f"  - history required: {rewrite.requires_history}; turns supplied: {rewrite.initial_history_turns}; "
-          f"relevant turn IDs: {rewrite.relevant_turns}")
-    print(f"  - more history requested: {rewrite.more_history_requested}; turns after expansion: "
-          f"{rewrite.expanded_history_turns}; logical routing calls: {rewrite.routing_calls}")
+    print(f"  - intent: {rewrite.intent}; route: {rewrite.route}; logical routing calls: {rewrite.routing_calls}")
+    print(f"  - history required: {rewrite.requires_history}; turns supplied: {rewrite.history_turns_used}")
     print(f"  - rewrite outcome: {rewrite.outcome}")
     if rewrite.fallback_reason:
         print(f"  - clarification or fallback reason: {rewrite.fallback_reason}")
@@ -78,9 +76,7 @@ def print_result(result: ConversationResult, diagnostics: bool) -> None:
     if result.notice:
         print(f"Note: {result.notice}")
     if result.status == "clarification_needed":
-        for number, option in enumerate(result.rewrite.clarification_options, start=1):
-            print(f"  {number}. {option}")
-        print("Type your answer (an option's text or your own words), or /cancel.")
+        print("Type your answer, or /cancel.")
     print_citations(result)
     if diagnostics:
         print_diagnostics(result)
@@ -122,6 +118,9 @@ def main() -> int:
                 result = services.conversation.ask(session_id, line, arguments.mode)
             except (ValueError, UnknownSessionError) as error:
                 print(f"Input error: {error}")
+                continue
+            except UnexpectedRequestError as error:
+                print(f"{error}. Details are in the log output above.")
                 continue
             print_result(result, arguments.diagnostics)
     return 0

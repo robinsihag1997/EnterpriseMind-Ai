@@ -20,12 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from enterprisemind.core.config import IngestionSettings, load_index_settings, load_ingestion_settings
-from enterprisemind.ingestion.discovery import capture_document_snapshot
+from enterprisemind.ingestion.documents.discovery import capture_document_snapshot
 from enterprisemind.ingestion.models import IngestionPlan, Manifest
-from enterprisemind.ingestion.planner import plan_ingestion
+from enterprisemind.ingestion.processing.planner import plan_ingestion
 
 if TYPE_CHECKING:  # Chroma is imported only when an index command runs.
-    from enterprisemind.storage.vector_store import QueryHit
+    from enterprisemind.storage.vector.vector_store import QueryHit
 
 
 def write_candidate_files(plan: IngestionPlan, output_dir: Path, settings: IngestionSettings,
@@ -77,8 +77,9 @@ def format_hit(rank: int, hit: QueryHit) -> dict[str, object]:
 
 def run_index_command(arguments: argparse.Namespace) -> int:
     """Module 3 commands. Imported lazily so planning never needs Chroma or Ollama."""
-    from enterprisemind.embeddings.factory import create_embedding_provider
-    from enterprisemind.pipelines.indexing import build_index, inspect_index, query_active_index
+    from enterprisemind.embeddings.ollama import create_embedding_provider
+    from enterprisemind.pipelines.indexing import build_index
+    from enterprisemind.storage.vector.index_reader import inspect_index, query_active_index
 
     settings = load_index_settings(arguments.config)
     if arguments.inspect:

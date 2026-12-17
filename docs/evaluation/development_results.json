@@ -1,0 +1,47 @@
+{
+  "description": "Recorded development results shown on the Analytics and Evaluation page. Final evaluation of the current revision on 16-17 December 2026: the same 55 repeated development questions (18 + 12 + manual 25, unchanged wording, order and conversation groups), one run each, graded by one unblinded reviewer against reference facts and the source documents. Development results only, not held-out accuracy, and not statistically conclusive. Hosted rows use Gemini 3.5 Flash Lite for chat stages only; retrieval stays local; HTTP 503 outages are counted as failures; hosted latency includes deliberate request pacing; Gemini ignores the requested temperature for this model. No current verified RAGAS scores are available. Details: docs/EVALUATION.md.",
+  "question_count": 55,
+  "latest": {
+    "name": "Final development run: Offline default, all chat stages local qwen2.5:14b",
+    "date": "2026-12-16",
+    "router_prompt": "two-stage-router-v8",
+    "answer_prompt": "grounded-single-turn-v10",
+    "retrieval_mode": "reranked",
+    "complete": 38,
+    "partial": 10,
+    "failed": 7,
+    "intent_stage_one_correct": 52,
+    "intent_after_check_correct": 54,
+    "standalone_question_correct": 44,
+    "answers_with_exact_quotes": 49,
+    "answers_with_citations": 49,
+    "answers_with_unsupported_claim": 4,
+    "passages_retrieved": 285,
+    "passages_admitted": 241,
+    "warm_median_seconds": 4.27,
+    "model_requests": 181
+  },
+  "comparison": [
+    {"configuration": "Offline default: Qwen2.5:14b for intent, understanding and answer (0 outages)", "date": "2026-12-16", "prompts": "router v8 / answer v10", "questions": 55, "complete": 38, "partial": 10, "failed": 7},
+    {"configuration": "Hybrid: Gemini 3.5 Flash Lite understanding, Qwen intent and answer (7 HTTP 503 outages counted as failed)", "date": "2026-12-16", "prompts": "router v8 / answer v10", "questions": 55, "complete": 37, "partial": 6, "failed": 12},
+    {"configuration": "All-Gemini: Gemini 3.5 Flash Lite for all chat stages, local retrieval (5 HTTP 503 outages counted as failed)", "date": "2026-12-17", "prompts": "router v8 / answer v10", "questions": 55, "complete": 41, "partial": 5, "failed": 9},
+    {"configuration": "Paired, Offline (43 questions processed by all three without an outage)", "date": "2026-12-16", "prompts": "router v8 / answer v10", "questions": 43, "complete": 31, "partial": 7, "failed": 5},
+    {"configuration": "Paired, Hybrid (same 43 questions)", "date": "2026-12-16", "prompts": "router v8 / answer v10", "questions": 43, "complete": 34, "partial": 5, "failed": 4},
+    {"configuration": "Paired, All-Gemini (same 43 questions)", "date": "2026-12-17", "prompts": "router v8 / answer v10", "questions": 43, "complete": 36, "partial": 3, "failed": 4},
+    {"configuration": "Historical offline baseline, all local qwen2.5:14b (earlier revision)", "date": "2026-12-16", "prompts": "router v8 / answer v10", "questions": 55, "complete": 35, "partial": 9, "failed": 11},
+    {"configuration": "Historical: Hybrid before the 15 Dec fixes (Qwen intent, Gemini understanding, Qwen answer)", "date": "2026-12-15", "prompts": "router v7 / answer v9", "questions": 18, "complete": 12, "partial": 3, "failed": 3},
+    {"configuration": "Historical: All Gemini (reference only)", "date": "2026-12-15", "prompts": "router v7 / answer v9", "questions": 18, "complete": 15, "partial": 3, "failed": 0},
+    {"configuration": "Historical: Hybrid after the 15 Dec fixes", "date": "2026-12-15", "prompts": "router v8 / answer v10", "questions": 18, "complete": 14, "partial": 3, "failed": 1},
+    {"configuration": "Historical: Offline default on the original 18 questions (earlier revision)", "date": "2026-12-16", "prompts": "router v8 / answer v10", "questions": 18, "complete": 14, "partial": 3, "failed": 1}
+  ],
+  "remaining_issues": [
+    {"case": "B3 / M25 \"What about interns?\"", "result": "Failed", "component": "Retrieval and answer generation", "explanation": "The handbook passage about interns was not retrieved; the model applied the probation rule to interns. The quote was genuine, so the citation check could not catch it. All-Gemini abstained correctly on M25; B3 had a provider outage."},
+    {"case": "G2 cash voucher", "result": "Failed", "component": "Query understanding and answer generation", "explanation": "Correctly prohibited, but a second sub-answer claimed it creates a conflict of interest, which the policy does not state. Same in all three configurations."},
+    {"case": "B4 \"Do they receive earned leave?\"", "result": "Failed", "component": "Query understanding", "explanation": "\"They\" (interns) was rewritten as employees. Hybrid resolved it correctly; in All-Gemini the earlier B3 turn failed with HTTP 503, so the follow-up was resolved against an older turn."},
+    {"case": "H2 / M24 resolvable questions", "result": "Failed", "component": "Query understanding", "explanation": "Sent to clarification instead of being answered. Hybrid and All-Gemini answered them."},
+    {"case": "M20 holidays for interns", "result": "Failed", "component": "Answer generation", "explanation": "The earned-leave exclusion for interns was turned into a holiday rule. All-Gemini abstained correctly."},
+    {"case": "B1 / M24 probation remote work", "result": "Partial", "component": "Context budget and answer generation", "explanation": "The 10-day limit was missing in every configuration; its passage was reranked fifth and left out by the context budget."},
+    {"case": "D1 broad leave policy question", "result": "Partial", "component": "Retrieval", "explanation": "Most leave sections were not in the final five passages."},
+    {"case": "M06 / M18 onboarding and broken laptop", "result": "Partial", "component": "Retrieval and answer generation", "explanation": "Relevant sections were not retrieved. All-Gemini answered both with only a pointer to a document (graded failed)."}
+  ]
+}

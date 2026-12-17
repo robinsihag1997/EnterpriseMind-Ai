@@ -1,1 +1,1 @@
-"""Embedding cache, generation registry, Chroma vector storage and safe publication."""
+"""Everything stored on disk: Chroma vectors, SQLite metadata and the writer lock."""

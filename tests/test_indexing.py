@@ -1,4 +1,4 @@
-"""Module 3 Chroma storage, generation publication, failure recovery and incremental behaviour.
+"""Chroma storage, generation publication, failure recovery and incremental behaviour.
 
 All tests use a deterministic fake embedding provider on temporary corpus copies.
 They verify storage/publication plumbing, not embedding model quality.
@@ -17,15 +17,16 @@ from chromadb.api.client import SharedSystemClient
 import pytest
 
 from enterprisemind.embeddings.base import EmbeddingUnavailableError
-from enterprisemind.ingestion.discovery import capture_document_snapshot
-from enterprisemind.ingestion.planner import plan_ingestion
+from enterprisemind.ingestion.documents.discovery import capture_document_snapshot
+from enterprisemind.ingestion.processing.planner import plan_ingestion
 from enterprisemind.pipelines import indexing
-from enterprisemind.pipelines.indexing import (IncompatibleEmbeddingError, IndexingError, NoActiveIndexError,
-                                               build_index, inspect_index, open_active_index, query_active_index)
+from enterprisemind.pipelines.indexing import IndexingError, build_index
+from enterprisemind.storage.vector.index_reader import (IncompatibleEmbeddingError, NoActiveIndexError, inspect_index,
+                                                     open_active_index, query_active_index)
 from enterprisemind.storage.locking import WriterBusyError, WriterLock
-from enterprisemind.storage.registry import GenerationRegistry, PublicationConflictError
-from enterprisemind.storage.sqlite_utils import StorageError
-from enterprisemind.storage.vector_store import (VectorValidationError, build_collection, chunk_metadata,
+from enterprisemind.storage.metadata.registry import GenerationRegistry, PublicationConflictError
+from enterprisemind.storage.metadata.sqlite_utils import StorageError
+from enterprisemind.storage.vector.vector_store import (VectorValidationError, build_collection, chunk_metadata,
                                                  open_client, validate_collection)
 from fakes import ROOT, FakeEmbeddingProvider, corpus_copy, index_settings
 

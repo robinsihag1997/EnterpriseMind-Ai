@@ -3,7 +3,7 @@
 import streamlit as st
 
 import ui_fakes
-from enterprisemind.ui.app import run_app
+from enterprisemind.ui.screens.assistant import run_app
 
 
 @st.cache_resource

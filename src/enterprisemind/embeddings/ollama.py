@@ -1,8 +1,8 @@
-"""Ollama embedding provider: the only module that knows Ollama's HTTP API.
+"""Embedding calls to the local Ollama server; the only file that knows Ollama's HTTP API.
 
-It turns canonical chunk text into validated vectors and reports a verifiable
-identity (model name, installed digest, dimensions and input convention). It never
-decides what is cached or stored.
+nomic-embed-text expects a task prefix: ``search_document:`` for chunks and ``search_query:``
+for questions. The installed model digest is checked on every call, so a changed model cannot
+be mixed with vectors already in the index.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import httpx
 from langchain_core.embeddings import Embeddings
 
 from enterprisemind.core.config import EmbeddingSettings
-from .base import (EmbeddingIdentity, EmbeddingModelMissingError, EmbeddingResponseError,
-                   EmbeddingUnavailableError, validate_vectors)
+from enterprisemind.embeddings.base import (EmbeddingIdentity, EmbeddingModelMismatchError, EmbeddingModelMissingError,
+                   EmbeddingResponseError, EmbeddingUnavailableError, validate_vectors)
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +62,7 @@ class OllamaEmbeddingProvider(Embeddings):
 
     @property
     def identity(self) -> EmbeddingIdentity:
-        """Resolved once on first use, then reused."""
+        """Resolved once on first use, then reused; every embedding call rechecks the digest."""
         if self._identity is None:
             self._identity = self.resolve_identity()
         return self._identity
@@ -102,9 +102,17 @@ class OllamaEmbeddingProvider(Embeddings):
             raise EmbeddingResponseError(f"Ollama returned no verifiable digest for '{model_name}'")
         expected = self.settings.expected_digest
         if expected and digest != expected:
-            raise EmbeddingModelMissingError(
+            raise EmbeddingModelMismatchError(
                 f"Installed digest {digest[:12]} differs from configured expected_digest {expected[:12]}")
         return digest
+
+    def _require_unchanged_model(self, identity: EmbeddingIdentity) -> None:
+        """Refuse if the Ollama tag now points to another model than the resolved identity.
+
+        Otherwise the old fingerprint would label vectors made by a different model.
+        """
+        if self._installed_model_digest() != identity.model_digest:
+            raise EmbeddingModelMismatchError("The embedding model changed while the application was running")
 
     def _embedding_dimensions(self) -> int:
         """Read the embedding length that ``/api/show`` reports for the model."""
@@ -149,13 +157,16 @@ class OllamaEmbeddingProvider(Embeddings):
     # Requests ---------------------------------------------------------------------
 
     def _embed(self, inputs: list[str]) -> list[list[float]]:
-        dimensions = self.identity.dimensions
+        identity = self.identity
         batch_size = self.settings.batch_size
+        # Checked before and after, so no vector is returned (or cached) under a wrong fingerprint.
+        self._require_unchanged_model(identity)
         vectors: list[list[float]] = []
         for start in range(0, len(inputs), batch_size):
             batch = inputs[start:start + batch_size]
-            vectors.extend(self._embed_batch(batch, dimensions))
+            vectors.extend(self._embed_batch(batch, identity.dimensions))
             self.texts_embedded += len(batch)
+        self._require_unchanged_model(identity)
         return vectors
 
     def _embed_batch(self, batch: list[str], dimensions: int) -> list[list[float]]:
@@ -209,3 +220,10 @@ class OllamaEmbeddingProvider(Embeddings):
         if not isinstance(body, dict):
             raise EmbeddingResponseError(f"Ollama {path} returned a non-object response")
         return body
+
+
+def create_embedding_provider(settings: EmbeddingSettings) -> OllamaEmbeddingProvider:
+    """Construct a provider without contacting the model service."""
+    if settings.provider == "ollama":
+        return OllamaEmbeddingProvider(settings)
+    raise ValueError(f"Unsupported embedding provider: {settings.provider}")

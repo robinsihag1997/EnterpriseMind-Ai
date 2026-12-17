@@ -30,9 +30,9 @@ def ask_all(services, *questions: str):
 
 def test_real_scenario_a_independent_question_keeps_original(services) -> None:
     (result,) = ask_all(services, "What is the minimum password length?")
-    assert result.rewrite.intent == "policy_question", result.rewrite.model_dump_json()
+    assert result.rewrite.intent == "knowledge_search", result.rewrite.model_dump_json()
     assert result.effective_question == "What is the minimum password length?"
-    assert result.rewrite.routing_calls == 1
+    assert result.rewrite.routing_calls == 2
 
 
 def test_real_scenario_b_follow_up_drops_full_time_constraint(services) -> None:
@@ -45,7 +45,7 @@ def test_real_scenario_b_follow_up_drops_full_time_constraint(services) -> None:
 
 def test_real_scenario_c_topic_switch_has_no_password_contamination(services) -> None:
     _, switched = ask_all(services, "What is the password policy?", "Tell me the notice period.")
-    assert switched.rewrite.intent == "policy_question", switched.rewrite.model_dump_json()
+    assert switched.rewrite.intent == "knowledge_search", switched.rewrite.model_dump_json()
     assert "password" not in (switched.effective_question or "").casefold()
 
 
@@ -61,7 +61,7 @@ def test_real_scenario_e_capability_question_is_not_a_policy_search(services) ->
     assert result.answer is None
 
 
-def test_real_scenario_m_security_overview_is_a_summary(services) -> None:
+def test_real_scenario_m_security_overview_is_not_narrowed_to_earlier_topic(services) -> None:
     _, summary = ask_all(services, "What is the minimum password length?", "Tell me about the security policy.")
-    assert summary.rewrite.intent == "policy_summary", summary.rewrite.model_dump_json()
+    assert summary.rewrite.intent == "knowledge_search", summary.rewrite.model_dump_json()
     assert "length" not in (summary.effective_question or "").casefold()

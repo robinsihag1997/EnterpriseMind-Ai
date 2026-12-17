@@ -10,7 +10,7 @@ RAGAS anonymous usage tracking is disabled before RAGAS is imported. No data lea
 machine. Scores are LLM-judge estimates, not ground truth.
 
 Endpoint safety (M8-16): the base URL must pass the parsed loopback check in
-``src/enterprisemind/evaluation/endpoints.py`` (loaded by file path, standard library only),
+``src/enterprisemind/evaluation/execution/endpoints.py`` (loaded by file path, standard library only),
 environment proxies are removed and both HTTP clients use ``trust_env=False``. The judge and
 embedding models must match the frozen digests passed on the command line, checked through
 ``/api/tags`` before any sample is scored. Missing usage metadata is recorded as missing, and
@@ -30,7 +30,8 @@ import os
 from pathlib import Path
 import time
 
-ENDPOINTS_FILE = Path(__file__).resolve().parents[1] / "src" / "enterprisemind" / "evaluation" / "endpoints.py"
+ENDPOINTS_FILE = (Path(__file__).resolve().parents[1] / "src" / "enterprisemind"
+                  / "evaluation" / "execution" / "endpoints.py")
 
 
 def load_endpoints_module():

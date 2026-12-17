@@ -46,3 +46,30 @@ data/evaluation/held_out/*
 !data/evaluation/held_out/AGENTS.md
 data/evaluation/test_dataset.json
 outputs/evaluation/held_out/
+# Private, not part of the public submission (15 December 2026 cleanup)
+/AGENTS.md
+/IITPatna-USDC-GenAI-Development-Program-Final-Evaluation.docx.pdf
+docs/assessment.pdf
+data/README.md
+data/REVIEW.md
+scripts/dataset/questions.py
+docs/evaluation/FREEZE_PROPOSAL_v2.json
+docs/evaluation/judge_calibration_fixture.json
+docs/evaluation/superseded/
+docs/learning/
+docs/PUBLIC_FILES.txt
+docs/PUBLIC_STAGING_INVENTORY.md
+/ARCHITECTURE.md
+/PROJECT_SPEC.md
+/KNOWLEDGE_BASE.md
+/PROGRESS.md
+/.operator/
+# Private tools that need the protected authoring or held-out records (16 December 2026 cleanup).
+# They stay on the owner's machine; tracked copies must be removed from the index before publication.
+scripts/dataset/
+scripts/generate_dataset.py
+scripts/validate_dataset.py
+scripts/render_dataset_pdfs.py
+scripts/summarize_final_evaluation.py
+tests/test_dataset.py
+tests/test_dataset_separation.py

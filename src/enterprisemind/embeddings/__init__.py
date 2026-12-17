@@ -1,1 +1,1 @@
-"""Embedding identity, validation and the local Ollama provider."""
+"""Turn text into embedding vectors (lists of numbers whose closeness means similar meaning)."""

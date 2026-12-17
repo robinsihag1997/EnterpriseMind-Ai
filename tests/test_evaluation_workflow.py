@@ -1,4 +1,4 @@
-"""Phased evaluation workflow (M8-11, M8-17) with synthetic datasets and fake providers only.
+"""Phased evaluation workflow with synthetic datasets and fake providers only.
 
 No test here opens the real protected held-out file, contacts a model or touches the real
 corpus or index: every dataset, freeze manifest and output lives in ``tmp_path``.
@@ -13,18 +13,21 @@ from pathlib import Path
 
 import pytest
 
-from enterprisemind.evaluation.endpoints import UnsafeEndpointError
-from enterprisemind.evaluation.freeze import HeldOutGateError
-from enterprisemind.evaluation.manifest import corpus_fingerprint
+from enterprisemind.evaluation.execution.endpoints import UnsafeEndpointError
+from enterprisemind.evaluation.datasets.freeze import HeldOutGateError
+from enterprisemind.evaluation.datasets.manifest import corpus_fingerprint
 from enterprisemind.evaluation.reporting import read_json, read_jsonl
-from enterprisemind.evaluation.workflow import (RunRequest, WorkflowDependencies, WorkflowError, run,
+from enterprisemind.evaluation.workflow import (RunRequest, WorkflowDependencies, WorkflowError, run_evaluation,
                                                 validate_execution_matrix, validate_request, validate_run_name)
 from enterprisemind.generation.base import GenerationResponse
+from enterprisemind.pipelines.conversation import UnexpectedRequestError
 from fakes import ROOT, fake_generation_identity
 from freeze_fixtures import synthetic_runtime, write_freeze
 from ui_fakes import answer_json, make_services, rewrite_json
 
 PASSWORD_QUESTION = "What is the minimum password length?"
+# The router rejects a rewrite that drops the user's own subject word ("long").
+FOLLOW_UP_REWRITE = "How long must a password be?"
 
 
 def record(question_id: str, split: str, category: str = "direct", **updates) -> dict:
@@ -109,7 +112,7 @@ class Harness:
         self.evaluation = write_data(tmp_path)
         self.outputs = tmp_path / "outputs"
         self.services, self.assistant, _ = make_services(
-            tmp_path, answers=[answer_json()] * 40, rewrites=[rewrite_json(question=PASSWORD_QUESTION)] * 20)
+            tmp_path, answers=[answer_json()] * 40, rewrites=[rewrite_json(question=FOLLOW_UP_REWRITE)] * 20)
         self.services_opened = 0
         self.judge = FakeJudge()
         self.ragas = FakeRagas()
@@ -155,7 +158,7 @@ def run_dir(harness: Harness, name: str = "final", split: str = "held_out") -> P
 
 
 def test_full_synthetic_held_out_workflow_completes_every_phase(harness: Harness) -> None:
-    run(harness.held_out(), harness.dependencies())
+    run_evaluation(harness.held_out(), harness.dependencies())
     manifest = read_json(run_dir(harness) / "manifest.json")
     for phase in ("execute", "judge", "ragas", "report"):
         assert manifest["phases"][phase]["status"] == "complete"
@@ -173,32 +176,32 @@ def test_full_synthetic_held_out_workflow_completes_every_phase(harness: Harness
 
 
 def test_held_out_inference_is_never_repeated_for_the_same_freeze(harness: Harness) -> None:
-    run(harness.held_out(), harness.dependencies())
+    run_evaluation(harness.held_out(), harness.dependencies())
     calls = harness.assistant_calls()
     with pytest.raises(WorkflowError, match="already exists"):
-        run(harness.held_out(phase="execute"), harness.dependencies())
+        run_evaluation(harness.held_out(phase="execute"), harness.dependencies())
     with pytest.raises(WorkflowError, match="already started"):
-        run(harness.held_out(phase="execute", run_name="second"), harness.dependencies())
-    run(harness.held_out(), harness.dependencies())  # "all" reuses the complete execution and rescoring is safe
+        run_evaluation(harness.held_out(phase="execute", run_name="second"), harness.dependencies())
+    run_evaluation(harness.held_out(), harness.dependencies())  # "all" reuses the complete execution and rescoring is safe
     assert harness.assistant_calls() == calls
 
 
 def test_scoring_failure_resumes_without_reinference(harness: Harness) -> None:
-    run(harness.held_out(phase="execute"), harness.dependencies())
+    run_evaluation(harness.held_out(phase="execute"), harness.dependencies())
     calls = harness.assistant_calls()
     executions_sha = hashlib.sha256((run_dir(harness) / "executions.jsonl").read_bytes()).hexdigest()
     harness.judge = FakeJudge(fail_after=3)
     with pytest.raises(RuntimeError, match="crashed"):
-        run(harness.held_out(phase="judge"), harness.dependencies())
+        run_evaluation(harness.held_out(phase="judge"), harness.dependencies())
     partial = read_jsonl(run_dir(harness) / "judgements.jsonl")
     assert 0 < len(partial) < 6
     already_judged = 0
     for stored in partial:
         already_judged += sum(1 for part in ("answer", "rewrite") if stored[part] is not None)
-    run(harness.held_out(phase="report"), harness.dependencies())
+    run_evaluation(harness.held_out(phase="report"), harness.dependencies())
     assert "INCOMPLETE" in (run_dir(harness) / "report.md").read_text(encoding="utf-8")
     harness.judge = FakeJudge()
-    run(harness.held_out(phase="judge"), harness.dependencies())
+    run_evaluation(harness.held_out(phase="judge"), harness.dependencies())
     assert len(read_jsonl(run_dir(harness) / "judgements.jsonl")) == 6
     assert harness.judge.calls == 9 - already_judged  # 3 direct + 3x2 conversational calls in total
     assert harness.assistant_calls() == calls
@@ -208,7 +211,7 @@ def test_scoring_failure_resumes_without_reinference(harness: Harness) -> None:
 
 def test_incomplete_ragas_scoring_is_reported_and_kept_in_denominators(harness: Harness) -> None:
     harness.ragas = FakeRagas(skip=1)
-    run(harness.held_out(), harness.dependencies())
+    run_evaluation(harness.held_out(), harness.dependencies())
     manifest = read_json(run_dir(harness) / "manifest.json")
     assert manifest["phases"]["ragas"]["status"] == "incomplete" and manifest["phases"]["ragas"]["missing"] == 1
     assert "INCOMPLETE (ragas=incomplete)" in (run_dir(harness) / "report.md").read_text(encoding="utf-8")
@@ -249,17 +252,17 @@ def test_unauthorized_held_out_access_is_rejected_before_protected_reads(harness
                                                                        confirmation: str) -> None:
     spy = ReadSpy(monkeypatch)
     with pytest.raises((WorkflowError, HeldOutGateError)):
-        run(harness.held_out(confirmation=confirmation), harness.dependencies())
+        run_evaluation(harness.held_out(confirmation=confirmation), harness.dependencies())
     protected = (harness.evaluation / "held_out" / "test_dataset.json").resolve()
     assert protected not in spy.paths
     assert harness.assistant_calls() == 0 and not (harness.outputs / "held_out" / "execution_ledger.jsonl").exists()
 
 
 def test_scoring_phase_gate_runs_before_stored_protected_outputs_are_read(harness: Harness, monkeypatch) -> None:
-    run(harness.held_out(phase="execute"), harness.dependencies())
+    run_evaluation(harness.held_out(phase="execute"), harness.dependencies())
     spy = ReadSpy(monkeypatch)
     with pytest.raises(HeldOutGateError):
-        run(harness.held_out(phase="judge", confirmation="1" * 64), harness.dependencies())
+        run_evaluation(harness.held_out(phase="judge", confirmation="1" * 64), harness.dependencies())
     assert (run_dir(harness) / "executions.jsonl").resolve() not in spy.paths
     assert (run_dir(harness) / "manifest.json").resolve() not in spy.paths
 
@@ -268,40 +271,40 @@ def test_proposed_manifest_is_rejected(harness: Harness) -> None:
     confirmation = write_freeze(harness.freeze, harness.repository, harness.evaluation, status="proposed",
                                 approved_by=None, approved_at=None)
     with pytest.raises(HeldOutGateError, match="not approved"):
-        run(harness.held_out(confirmation=confirmation), harness.dependencies())
+        run_evaluation(harness.held_out(confirmation=confirmation), harness.dependencies())
 
 
 def test_changed_runtime_blocks_execution_and_changed_evaluator_blocks_scoring(harness: Harness) -> None:
     harness.runtime = synthetic_runtime()
     harness.runtime["assistant"]["dependencies"]["requirements_txt_sha256"] = "9" * 64
     with pytest.raises(HeldOutGateError, match="assistant.dependencies"):
-        run(harness.held_out(phase="execute"), harness.dependencies())
+        run_evaluation(harness.held_out(phase="execute"), harness.dependencies())
     harness.runtime = synthetic_runtime()
-    run(harness.held_out(phase="execute"), harness.dependencies())
+    run_evaluation(harness.held_out(phase="execute"), harness.dependencies())
     harness.runtime = synthetic_runtime()
     harness.runtime["evaluator"]["ragas"]["llm"]["temperature"] = 0.7
     with pytest.raises(HeldOutGateError, match="evaluator.ragas.llm.temperature"):
-        run(harness.held_out(phase="judge"), harness.dependencies())
+        run_evaluation(harness.held_out(phase="judge"), harness.dependencies())
 
 
 def test_development_scoring_refuses_a_changed_evaluator(harness: Harness) -> None:
     request = RunRequest(split="development", run_name="experiments/smoke", phase="execute")
-    run(request, harness.dependencies())
+    run_evaluation(request, harness.dependencies())
     harness.runtime = synthetic_runtime()
     harness.runtime["evaluator"]["settings"]["judge"]["name"] = "another-judge"
     with pytest.raises(WorkflowError, match="Evaluator configuration differs"):
-        run(replace(request, phase="judge"), harness.dependencies())
+        run_evaluation(replace(request, phase="judge"), harness.dependencies())
 
 
 def test_tampered_or_duplicated_executions_are_rejected(harness: Harness) -> None:
     request = RunRequest(split="development", run_name="dev", phase="execute")
-    run(request, harness.dependencies())
+    run_evaluation(request, harness.dependencies())
     executions = run_dir(harness, "dev", "development") / "executions.jsonl"
     first_line = executions.read_text(encoding="utf-8").splitlines()[0]
     with executions.open("a", encoding="utf-8") as output:
         output.write(first_line + "\n")
     with pytest.raises(WorkflowError, match="differ from the recorded execution fingerprint"):
-        run(replace(request, phase="judge"), harness.dependencies())
+        run_evaluation(replace(request, phase="judge"), harness.dependencies())
 
 
 def test_execution_matrix_validation() -> None:
@@ -321,24 +324,24 @@ def test_execution_matrix_validation() -> None:
 
 def test_failed_execution_is_never_reported_complete(harness: Harness) -> None:
     harness.services, harness.assistant, _ = make_services(
-        harness.tmp_path, answers=[answer_json()] * 2, rewrites=[rewrite_json(question=PASSWORD_QUESTION)] * 20)
+        harness.tmp_path, answers=[answer_json()] * 2, rewrites=[rewrite_json(question=FOLLOW_UP_REWRITE)] * 20)
     request = RunRequest(split="development", run_name="dev", phase="all")
-    with pytest.raises(AssertionError):  # the scripted assistant runs out of answers mid-run
-        run(request, harness.dependencies())
+    with pytest.raises(UnexpectedRequestError):  # the scripted assistant runs out of answers mid-run
+        run_evaluation(request, harness.dependencies())
     manifest = read_json(run_dir(harness, "dev", "development") / "manifest.json")
     assert manifest["status"] == "incomplete" and manifest["phases"]["execute"]["status"] == "failed"
     with pytest.raises(WorkflowError, match="never re-executed"):
-        run(request, harness.dependencies())
+        run_evaluation(request, harness.dependencies())
     with pytest.raises(WorkflowError, match="complete execution"):
-        run(replace(request, phase="report"), harness.dependencies())
+        run_evaluation(replace(request, phase="report"), harness.dependencies())
 
 
 def test_partial_trailing_judgement_is_quarantined_and_redone(harness: Harness) -> None:
     request = RunRequest(split="development", run_name="dev", phase="execute")
-    run(request, harness.dependencies())
+    run_evaluation(request, harness.dependencies())
     judgements = run_dir(harness, "dev", "development") / "judgements.jsonl"
     judgements.write_text('{"key": "NC-Q001|baseline", "answer": {"verd', encoding="utf-8")  # interrupted write
-    run(replace(request, phase="judge"), harness.dependencies())
+    run_evaluation(replace(request, phase="judge"), harness.dependencies())
     assert len(read_jsonl(judgements)) == 6
     assert (judgements.parent / "judgements.jsonl.partial").exists()
 
@@ -375,14 +378,14 @@ def test_non_loopback_endpoint_blocks_execution(harness: Harness) -> None:
                                                    "judge": "http://127.0.0.1:11434",
                                                    "ragas": "http://127.0.0.1:11434"})
     with pytest.raises(UnsafeEndpointError):
-        run(RunRequest(split="development", run_name="dev", phase="execute"), dependencies)
+        run_evaluation(RunRequest(split="development", run_name="dev", phase="execute"), dependencies)
     assert harness.services_opened == 0
 
 
 def test_development_subset_keeps_planned_denominators(harness: Harness) -> None:
     request = RunRequest(split="development", run_name="experiments/subset", case_ids=("NC-Q001",),
                          modes=("reranked",))
-    run(request, harness.dependencies())
+    run_evaluation(request, harness.dependencies())
     aggregate = read_json(run_dir(harness, "experiments/subset", "development") / "aggregate.json")
     assert aggregate["modes"]["reranked"]["planned_cases"] == 1
 
@@ -402,7 +405,7 @@ def test_workflow_never_mutates_the_real_corpus_or_index(harness: Harness) -> No
     metadata = ROOT / "data/indexes/metadata.sqlite3"
     metadata_before = hashlib.sha256(metadata.read_bytes()).hexdigest() if metadata.exists() else None
     evaluation_before = _tree_digest(ROOT / "data/evaluation")
-    run(harness.held_out(), harness.dependencies())
+    run_evaluation(harness.held_out(), harness.dependencies())
     assert corpus_fingerprint(ROOT / "data/documents") == documents_before
     assert (hashlib.sha256(metadata.read_bytes()).hexdigest() if metadata.exists() else None) == metadata_before
     assert _tree_digest(ROOT / "data/evaluation") == evaluation_before

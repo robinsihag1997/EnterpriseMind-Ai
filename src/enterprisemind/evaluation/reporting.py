@@ -98,14 +98,6 @@ def read_jsonl_strict(path: Path, *, quarantine_trailing_partial: bool = False) 
     return records
 
 
-def format_value(value: object, *, percent: bool = False) -> str:
-    if value is None:
-        return "n/a"
-    if isinstance(value, float):
-        return f"{value * 100:.1f}%" if percent else f"{value:.3f}"
-    return str(value)
-
-
 def _rate_cell(summary: dict) -> str:
     if summary["denominator"] == 0:
         return f"n/a (0/0, missing {summary['missing']})"
@@ -212,7 +204,7 @@ def _cell(aggregate: dict, path: tuple[str, ...], kind: str) -> str:
 
 
 def run_status_label(manifest: dict) -> str:
-    """COMPLETE only when every phase finished with no missing evaluation; otherwise INCOMPLETE."""
+    """Summarize phase completion; evaluator failure and missing counts must also be inspected."""
     phases = manifest.get("phases")
     if not phases:
         return f"legacy run (status {manifest.get('status', 'unknown')}; no phase records)"
@@ -239,6 +231,7 @@ def _ragas_state_line(mode: str, aggregate: dict) -> str:
 
 
 def render_run_report(name: str, aggregates: dict[str, dict], manifest: dict) -> str:
+    """Render the Markdown report: one metric table with a column per retrieval mode."""
     modes = list(aggregates)
     lines = [f"# Evaluation run: {name}", "",
              f"Run status: {run_status_label(manifest)}.", "",
@@ -246,7 +239,7 @@ def render_run_report(name: str, aggregates: dict[str, dict], manifest: dict) ->
              f"{manifest['dataset']['case_count']} cases per mode. "
              f"Index generation: {manifest['index']['generation_id']}. Freeze fingerprint: "
              f"`{manifest.get('freeze_fingerprint', 'n/a')}`.", "",
-             "Judge and RAGAS values are local Qwen2.5:7b estimates (same model as the generator), "
+             "Judge and RAGAS values are estimates from the evaluator models recorded in the run manifest, "
              "not ground truth. n/a = no eligible case; missing = evaluator failure or no record. "
              "Planned-case rates keep unexecuted and unjudged cases in the denominator as "
              "'not confirmed', which is not the same as incorrect.", "",

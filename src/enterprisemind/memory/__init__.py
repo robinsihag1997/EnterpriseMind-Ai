@@ -1,1 +1,1 @@
-"""Bounded session conversation memory and standalone query rewriting (Module 6)."""
+"""Conversation memory per browser session, and turning follow-ups into standalone questions."""

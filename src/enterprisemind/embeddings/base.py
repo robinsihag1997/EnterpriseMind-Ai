@@ -1,7 +1,8 @@
-"""Provider-independent embedding contract: identity, interface, errors and vector validation.
+"""What the rest of the application needs from an embedding model, independent of Ollama.
 
-Indexing, the cache and tests depend only on this module. Provider-specific code
-(HTTP calls, model metadata) lives in its own module, such as ``ollama.py``.
+An embedding is a list of numbers (768 for nomic-embed-text) that represents the meaning of a
+text; similar texts get vectors that point in similar directions. ``EmbeddingIdentity`` records
+everything that makes two vectors comparable, and its fingerprint is the embedding-cache key.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from typing import Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from enterprisemind.ingestion.hashing import hash_structure
+from enterprisemind.ingestion.processing.hashing import hash_structure
 
 
 class EmbeddingError(RuntimeError):
@@ -25,6 +26,10 @@ class EmbeddingUnavailableError(EmbeddingError):
 
 class EmbeddingModelMissingError(EmbeddingError):
     """The configured model is not installed or does not support embeddings."""
+
+
+class EmbeddingModelMismatchError(EmbeddingModelMissingError):
+    """The installed model is not the pinned one, or its tag changed while the application ran."""
 
 
 class EmbeddingResponseError(EmbeddingError):

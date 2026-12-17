@@ -1,4 +1,4 @@
-"""Evaluation dataset contracts, matching the authored Module 1 schema exactly.
+"""Evaluation dataset contracts, matching the authored dataset schema exactly.
 
 A stored record is split into two parts on loading:
 
@@ -50,6 +50,7 @@ class EvaluationRecord(StrictModel):
 
     @model_validator(mode="after")
     def consistent_labels(self) -> "EvaluationRecord":
+        """Check that a record's labels agree with each other; raises ValueError otherwise."""
         evidence_sources = []
         for evidence in self.expected_evidence:
             if evidence.source not in evidence_sources:

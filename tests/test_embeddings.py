@@ -1,4 +1,4 @@
-"""Module 3 embedding provider, configuration and persistent cache tests (offline)."""
+"""Embedding provider, configuration and persistent cache tests (offline)."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import httpx
 import pytest
 
 from enterprisemind.core.config import EmbeddingSettings, load_index_settings
-from enterprisemind.embeddings.base import (EmbeddingModelMissingError, EmbeddingResponseError,
-                                            EmbeddingUnavailableError, validate_vectors)
+from enterprisemind.embeddings.base import (EmbeddingModelMismatchError, EmbeddingModelMissingError,
+                                            EmbeddingResponseError, EmbeddingUnavailableError, validate_vectors)
 from enterprisemind.embeddings.ollama import OllamaEmbeddingProvider
-from enterprisemind.storage.embedding_cache import EmbeddingCache
+from enterprisemind.storage.metadata.embedding_cache import EmbeddingCache
 from fakes import ROOT, FakeEmbeddingProvider
 
 DIGEST = "a" * 64
@@ -151,6 +151,28 @@ def test_empty_wrong_dimension_and_pinned_digest_responses_fail() -> None:
     client, _ = mock_ollama(lambda body: httpx.Response(200, text="not json"))
     with pytest.raises(EmbeddingResponseError, match="invalid JSON"):
         OllamaEmbeddingProvider(settings(), client=client).embed_documents(["a"])
+
+
+def test_model_replaced_while_running_is_refused_and_recovers_when_restored() -> None:
+    """The identity is resolved once, so a re-pulled tag must never return vectors under the old fingerprint."""
+    installed = {"digest": DIGEST}
+    embed_calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/embed":
+            embed_calls.append(request)
+            return unit_vectors(json.loads(request.content))
+        return metadata_response(request, ({"name": "nomic-embed-text:latest", "digest": installed["digest"]},))
+
+    client = httpx.Client(base_url="http://ollama.test:11434", transport=httpx.MockTransport(handler))
+    provider = OllamaEmbeddingProvider(settings(), client=client)
+    provider.embed_query("first")
+    installed["digest"] = "b" * 64
+    with pytest.raises(EmbeddingModelMismatchError):
+        provider.embed_query("second")
+    assert len(embed_calls) == 1  # refused before any text was embedded by the other model
+    installed["digest"] = DIGEST
+    assert provider.embed_query("third") == [0.6, 0.8, 0.0]
 
 
 def test_index_settings_load_real_config_and_environment_overrides(monkeypatch, tmp_path: Path) -> None:

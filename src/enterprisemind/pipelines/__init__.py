@@ -1,1 +1,1 @@
-"""Orchestration of ingestion, indexing and (later) query pipelines."""
+"""The application pipelines: indexing, answering one question, and the chat conversation."""

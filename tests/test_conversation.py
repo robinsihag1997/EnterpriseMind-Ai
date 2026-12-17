@@ -1,6 +1,7 @@
-"""Offline Module 6 conversation pipeline: rewriting, history rules, fresh retrieval and lifecycle."""
+"""Offline conversation pipeline: rewriting, history rules, fresh retrieval and lifecycle."""
 
 import json
+import logging
 from pathlib import Path
 import threading
 import time
@@ -13,17 +14,20 @@ from enterprisemind.embeddings.ollama import OllamaEmbeddingProvider
 from enterprisemind.generation.base import GenerationUnavailableError
 from enterprisemind.generation.models import AnswerResult, GenerationResponse
 from enterprisemind.generation.ollama import OllamaGenerationProvider
-from enterprisemind.memory.router import IntentRouter
-from enterprisemind.memory.store import INSUFFICIENT_HISTORY_NOTE, ConversationMemoryStore, UnknownSessionError
+from enterprisemind.memory.prompts import NOT_FOUND_NOTE
+from enterprisemind.memory.router import NEUTRAL_CLARIFICATION, IntentRouter
+from enterprisemind.memory.store import (INSUFFICIENT_HISTORY_NOTE, UNANSWERED_NOTES, ConversationMemoryStore,
+                                         UnknownSessionError)
 from enterprisemind.pipelines.answering import AnsweringPipeline
-from enterprisemind.pipelines.conversation import (ANSWER_UNAVAILABLE_MESSAGE, CLARIFICATION_MESSAGE,
-                                                   REWRITE_FAILED_MESSAGE, REWRITE_TOO_LONG_MESSAGE,
-                                                   REWRITE_UNAVAILABLE_MESSAGE, ConversationPipeline)
-from enterprisemind.pipelines.indexing import build_index, inspect_index
+from enterprisemind.pipelines.conversation import (REWRITE_TOO_LONG_MESSAGE, ConversationPipeline,
+                                                   UnexpectedRequestError)
+from enterprisemind.pipelines.support.failures import OLLAMA_UNAVAILABLE
+from enterprisemind.pipelines.indexing import build_index
+from enterprisemind.storage.vector.index_reader import inspect_index
 from enterprisemind.retrieval.pipeline import RetrievalPipeline
 from enterprisemind.services.factory import ApplicationServices, build_application_services
-from fakes import (REWRITE_BUDGET, rewrite_json, router_json, ROOT, FakeEmbeddingProvider, RecordingRetriever, ScriptedGenerationProvider, corpus_copy,
-                   index_settings, policy_hit)
+from fakes import (REWRITE_BUDGET, ROOT, FakeEmbeddingProvider, RecordingRetriever, ScriptedGenerationProvider,
+                   corpus_copy, earlier_questions, index_settings, policy_hit, rewrite_json, understanding_json)
 
 PASSWORD_TEXT = "Passwords must contain at least 14 characters."
 MFA_TEXT = "Multi-factor authentication is mandatory for all named accounts."
@@ -53,21 +57,26 @@ def user_payload(messages: list[dict[str, str]]) -> dict:
     return json.loads(messages[1]["content"].split("\n", 1)[1])
 
 
-def test_first_turn_is_routed_once_and_follow_up_uses_standalone_question() -> None:
+def test_first_turn_uses_both_routing_stages_and_follow_up_uses_standalone_question() -> None:
     standalone = "Is the minimum password length mandatory for contractors?"
     conversation, provider, retriever, store = build(rewrites=[rewrite_json(question=standalone)],
                                                      answers=[answer_json(), answer_json()])
     session_id = store.create_session()
     first = conversation.ask(session_id, "What is the minimum password length?")
     # Every question is routed (intent detection), but an independent question keeps the user's words.
-    assert first.status == "answered" and first.rewrite.outcome == "unchanged" and first.rewrite.routing_calls == 1
+    assert first.status == "answered" and first.rewrite.outcome == "unchanged" and first.rewrite.routing_calls == 2
     assert first.effective_question == first.original_question and first.committed_turn_index == 1
     follow_up = conversation.ask(session_id, "Is it mandatory for contractors?")
     assert follow_up.rewrite.outcome == "rewritten" and follow_up.rewrite.performed
     assert follow_up.original_question == "Is it mandatory for contractors?"
     assert follow_up.effective_question == standalone and follow_up.answer.question == standalone
     assert retriever.calls == [("What is the minimum password length?", "reranked"), (standalone, "reranked")]
-    assert len(provider.calls_for("RouterDraft")) == 2 and len(provider.calls_for("AnswerDraft")) == 2
+    for title in ("IntentDraft", "UnderstandingDraft", "AnswerDraft"):
+        assert len(provider.calls_for(title)) == 2
+    for messages in provider.calls_for("IntentDraft"):
+        assert "history" not in user_payload(messages)  # stage 1 sees at most the newest earlier question
+    assert "earlier_question" not in user_payload(provider.calls_for("IntentDraft")[0])
+    assert user_payload(provider.calls_for("IntentDraft")[1])["earlier_question"] == "What is the minimum password length?"
     history = store.history(session_id)
     assert history[1].original_question == "Is it mandatory for contractors?"
     assert history[1].standalone_question == standalone and history[1].rewrite_outcome == "rewritten"
@@ -97,13 +106,12 @@ def test_retrieval_mode_propagates_to_every_turn(mode: str) -> None:
 
 
 @pytest.mark.parametrize("rewrite_output,status,message", [
-    (rewrite_json("clarification_needed", "", "Which policy do you mean?"), "clarification_needed",
-     "Which policy do you mean?"),  # safe model clarification is shown as plain text
-    (rewrite_json("clarification_needed", "", "See http://evil.test"), "clarification_needed",
-     CLARIFICATION_MESSAGE),  # unsafe clarification falls back to the fixed message
-    ("{malformed", "rewrite_failed", REWRITE_FAILED_MESSAGE),
-    (rewrite_json(question=""), "rewrite_failed", REWRITE_FAILED_MESSAGE),
-    (GenerationUnavailableError("Ollama is unreachable"), "operational_error", REWRITE_UNAVAILABLE_MESSAGE),
+    (rewrite_json("clarification_needed"), "clarification_needed", NEUTRAL_CLARIFICATION),
+    # An unusable stage 2 draft for an unresolved reference asks the user; it never guesses a search.
+    ("{malformed", "clarification_needed", NEUTRAL_CLARIFICATION),
+    (rewrite_json(question=""), "clarification_needed", NEUTRAL_CLARIFICATION),
+    # An outage is reported as an outage, not as a request to rephrase.
+    (GenerationUnavailableError("Ollama is unreachable"), "operational_error", OLLAMA_UNAVAILABLE),
 ])
 def test_rewrite_failures_skip_retrieval_answering_and_memory(rewrite_output, status: str, message: str) -> None:
     conversation, provider, retriever, store = build(rewrites=[rewrite_output], answers=[answer_json()])
@@ -113,13 +121,13 @@ def test_rewrite_failures_skip_retrieval_answering_and_memory(rewrite_output, st
     assert result.status == status and result.message == message
     assert result.answer is None and result.effective_question is None and result.committed_turn_index is None
     assert len(retriever.calls) == 1 and len(provider.calls_for("AnswerDraft")) == 1
-    assert len(provider.calls_for("RouterDraft")) == 2  # first turn + follow-up, no repair call
+    # First turn + follow-up, no repair call in either stage.
+    assert len(provider.calls_for("IntentDraft")) == 2 and len(provider.calls_for("UnderstandingDraft")) == 2
     assert len(store.history(session_id)) == 1
-    assert "evil.test" not in result.message
 
 
 def test_failed_answers_are_not_committed_and_user_retry_succeeds() -> None:
-    standalone = "Is multi-factor authentication mandatory for passwords?"
+    standalone = "Is MFA mandatory for passwords?"
     conversation, provider, _, store = build(
         rewrites=[rewrite_json(question=standalone), rewrite_json(question=standalone),
                   rewrite_json(question=standalone)],
@@ -128,17 +136,20 @@ def test_failed_answers_are_not_committed_and_user_retry_succeeds() -> None:
     session_id = store.create_session()
     conversation.ask(session_id, "What is the password rule?")
     invalid = conversation.ask(session_id, "And MFA?")
-    assert invalid.status == "validation_failed" and invalid.committed_turn_index is None
+    assert invalid.status == "validation_failed" and invalid.committed_turn_index == 2
     unavailable = conversation.ask(session_id, "And MFA?")
-    assert unavailable.status == "operational_error" and unavailable.message == ANSWER_UNAVAILABLE_MESSAGE
-    assert len(store.history(session_id)) == 1
+    assert unavailable.status == "operational_error" and unavailable.message == OLLAMA_UNAVAILABLE
+    assert unavailable.committed_turn_index == 3
+    # A failure is remembered as "not answered" with no claims, never as a successful answer.
+    for turn in store.history(session_id)[1:]:
+        assert turn.answer_status == "not_answered" and turn.answer_text == UNANSWERED_NOTES["not_answered"]
     retry = conversation.ask(session_id, "And MFA?")
-    assert retry.status == "answered" and retry.committed_turn_index == 2
+    assert retry.status == "answered" and retry.committed_turn_index == 4
     stored = json.dumps([turn.model_dump() for turn in store.history(session_id)])
     assert "bad draft" not in stored and "invented quote" not in stored and "timed out" not in stored
-    # Each retry rewrites against the same unchanged history.
-    for messages in provider.calls_for("RouterDraft")[1:]:
-        assert len(user_payload(messages)["history"]) == 1
+    # Each retry sees the earlier failures as questions with a "not answered" note.
+    understanding_calls = provider.calls_for("UnderstandingDraft")[1:]
+    assert [len(earlier_questions(messages)) for messages in understanding_calls] == [1, 2, 3]
 
 
 def test_insufficient_evidence_is_kept_as_a_note_not_a_fact() -> None:
@@ -150,16 +161,15 @@ def test_insufficient_evidence_is_kept_as_a_note_not_a_fact() -> None:
     assert result.status == "insufficient_evidence" and result.committed_turn_index == 1
     assert store.history(session_id)[0].answer_text == INSUFFICIENT_HISTORY_NOTE
     conversation.ask(session_id, "What is the password rule?")
-    history_payload = user_payload(provider.calls_for("RouterDraft")[1])["history"]
-    assert history_payload[0]["answer_status"] == "insufficient_evidence"
+    assert provider.calls_for("UnderstandingDraft")[1][2]["content"] == NOT_FOUND_NOTE
     assert "Missing salary data" not in json.dumps(provider.calls)
 
 
 def test_previous_answer_is_never_evidence_and_citations_come_from_current_retrieval() -> None:
     previous_claim = "Passwords need at least 14 characters."
     conversation, provider, retriever, store = build(
-        rewrites=[rewrite_json(question="Is multi-factor authentication mandatory for passwords?"),
-                  rewrite_json(question="Is multi-factor authentication mandatory for passwords?")],
+        rewrites=[rewrite_json(question="Is MFA mandatory for passwords?"),
+                  rewrite_json(question="Is MFA mandatory for passwords?")],
         answers=[answer_json(previous_claim), answer_json("MFA is mandatory.", MFA_TEXT),
                  answer_json("Passwords need 14.", previous_claim), answer_json("Passwords need 14.", previous_claim)])
     session_id = store.create_session()
@@ -185,16 +195,18 @@ def test_usage_and_latency_are_aggregated_only_from_reported_calls() -> None:
         answers=[answer_json(), "bad", answer_json()])
     session_id = store.create_session()
     first = conversation.ask(session_id, "What is the password rule?")
-    assert first.token_usage["rewrite"] == {"prompt_eval_count": 50, "eval_count": 10}  # routing call
-    assert first.token_usage["total"] == {"prompt_eval_count": 150, "eval_count": 50}
+    assert first.token_usage["rewrite"] == {"prompt_eval_count": 100, "eval_count": 20}  # two routing stages
+    assert first.token_usage["total"] == {"prompt_eval_count": 200, "eval_count": 60}
     repaired = conversation.ask(session_id, "And MFA?")
-    assert repaired.token_usage["rewrite"] == {"prompt_eval_count": 50, "eval_count": 10}
+    assert repaired.token_usage["rewrite"] == {"prompt_eval_count": 100, "eval_count": 20}
     assert repaired.token_usage["answer"] == {"prompt_eval_count": 200, "eval_count": 80}
-    assert repaired.token_usage["total"] == {"prompt_eval_count": 250, "eval_count": 90}
+    assert repaired.token_usage["total"] == {"prompt_eval_count": 300, "eval_count": 100}
     assert set(repaired.timings_seconds) == {"rewrite", "answer", "total"}
     assert repaired.timings_seconds["total"] >= repaired.timings_seconds["answer"]
     failed = conversation.ask(session_id, "And then?")
-    assert failed.token_usage == {"rewrite": {}, "answer": {}, "total": {}}
+    # Stage 1 reported usage before stage 2 failed; the failed call adds nothing.
+    stage_one = {"prompt_eval_count": 50, "eval_count": 10}
+    assert failed.token_usage == {"rewrite": stage_one, "answer": {}, "total": stage_one}
 
 
 def test_invalid_questions_modes_and_sessions_are_rejected_before_model_work() -> None:
@@ -208,6 +220,28 @@ def test_invalid_questions_modes_and_sessions_are_rejected_before_model_work() -
     with pytest.raises(UnknownSessionError):
         conversation.ask("missing-session", "Valid question?")
     assert provider.calls == [] and retriever.calls == []
+
+
+def test_unexpected_fault_has_a_request_id_and_never_logs_private_text(caplog) -> None:
+    conversation, _, _, store = build(answers=[answer_json()])
+    session_id = store.create_session()
+    question = "What is the password rule?"
+    real_answering = conversation.answering
+
+    class BrokenAnswerer:
+        def answer(self, question: str, mode: str = "reranked", *, trace=None) -> AnswerResult:
+            raise KeyError("PRIVATE DOCUMENT TEXT")
+
+    conversation.answering = BrokenAnswerer()
+    with caplog.at_level(logging.INFO, logger="enterprisemind"):
+        with pytest.raises(UnexpectedRequestError) as failure:
+            conversation.ask(session_id, question)
+        conversation.answering = real_answering
+        recovered = conversation.ask(session_id, question)  # the shared lock was released
+    assert len(failure.value.request_id) == 12 and recovered.status == "answered"
+    assert recovered.request_id not in (None, failure.value.request_id)
+    assert "KeyError" in caplog.text and "status=answered" in caplog.text
+    assert "PRIVATE DOCUMENT TEXT" not in caplog.text and question not in caplog.text
 
 
 def test_reset_during_in_flight_request_discards_that_turn() -> None:
@@ -305,7 +339,7 @@ def test_module5_cli_wrapper_and_single_turn_api_remain_compatible() -> None:
     pipeline = configured_pipeline(ROOT / "config.yaml")
     try:
         assert isinstance(pipeline, AnsweringPipeline)
-        assert pipeline.generation_settings.name == "qwen2.5:7b"
+        assert pipeline.generation_settings.name == "qwen2.5:14b"
     finally:
         pipeline.provider.close()
         pipeline.retrieval.provider.close()
@@ -317,7 +351,20 @@ def test_module5_cli_wrapper_and_single_turn_api_remain_compatible() -> None:
     assert single.status == "answered" and single.question == "Password rule?"
 
 
-def test_application_services_close_owned_clients_once_and_never_injected_ones() -> None:
+class RecordingTransport(httpx.MockTransport):
+    """Counts how often it is closed; no request is sent in the lifecycle test."""
+
+    def __init__(self) -> None:
+        super().__init__(lambda request: httpx.Response(500))
+        self.close_count = 0
+
+    def close(self) -> None:
+        self.close_count += 1
+
+
+def test_application_services_close_owned_clients_once_and_never_injected_ones(monkeypatch) -> None:
+    owned_transport = RecordingTransport()
+    monkeypatch.setattr("enterprisemind.generation.ollama.httpx.HTTPTransport", lambda: owned_transport)
     services = build_application_services(ROOT / "config.yaml")
     assert isinstance(services, ApplicationServices)
     assert services.conversation.router.provider is services.answering.provider
@@ -327,11 +374,14 @@ def test_application_services_close_owned_clients_once_and_never_injected_ones()
     with services:
         pass
     assert services.closed
-    assert services.answering.provider._client.is_closed
+    assert owned_transport.close_count == 1
     assert services.answering.retrieval.provider._client.is_closed
     services.close()  # idempotent
+    assert owned_transport.close_count == 1
+    injected_transport = RecordingTransport()
+    OllamaGenerationProvider(generation_settings(), transport=injected_transport).close()
+    assert injected_transport.close_count == 0
     injected = httpx.Client(base_url="http://ollama.test:11434")
-    OllamaGenerationProvider(generation_settings(), client=injected).close()
     embedding_settings = services.answering.retrieval.index_settings.embeddings
     OllamaEmbeddingProvider(embedding_settings, client=injected).close()
     assert not injected.is_closed
@@ -366,3 +416,67 @@ def test_services_close_waits_for_an_in_flight_request() -> None:
     conversation.request_lock.release()
     closer.join(timeout=2)
     assert events == ["request finished", "closed"] and services.closed
+
+
+def test_topic_switch_after_failed_turns_searches_the_new_topic_and_keeps_follow_ups() -> None:
+    """Observed live on 16 December: two answers failed validation, then "okay tell me about leaves"
+    was called self-contained but rewritten with the old subject's wording. The history-free second
+    rewrite is searched instead; the failed turns stay in memory and a later follow-up still works."""
+    first, second = "What are the onboarding formalities?", "Which formalities do I complete when joining?"
+    contaminated, clean = "What leave formalities apply to onboarding employees?", "What is the leave policy?"
+    carry_forward = "Can earned leave be carried forward?"
+    rejected = answer_json(quote="Text that is not in the evidence.")
+    conversation, provider, retriever, store = build(
+        rewrites=[understanding_json(False, (second,)), understanding_json(False, (contaminated,)),
+                  rewrite_json(question=carry_forward)],
+        answers=[rejected, rejected, rejected, rejected, answer_json(), answer_json()])
+    provider.alone_rewrites = [understanding_json(False, (first,)), understanding_json(False, (second,)),
+                               understanding_json(False, (clean,))]
+    session_id = store.create_session()
+    assert conversation.ask(session_id, first).status == "validation_failed"
+    assert conversation.ask(session_id, second).status == "validation_failed"
+    assert [turn.answer_status for turn in store.history(session_id)] == ["not_answered", "not_answered"]
+
+    switch = conversation.ask(session_id, "okay tell me about leaves")
+    assert switch.status == "answered" and switch.effective_question == clean
+    assert retriever.calls[-1][0] == clean and switch.rewrite.requires_history is False
+    assert switch.rewrite.rejected_questions == [contaminated]
+
+    follow_up = conversation.ask(session_id, "What about carry-forward?")
+    assert follow_up.effective_question == carry_forward and follow_up.rewrite.requires_history is True
+    assert follow_up.rewrite.routing_calls == 2  # follow-ups are not rewritten a second time
+    assert clean in earlier_questions(provider.calls_for("UnderstandingDraft")[-1])
+
+
+def test_legitimate_partial_sub_answer_keeps_the_multi_question_partial_contract(monkeypatch) -> None:
+    """Question 1 passes; question 2 has one supported need and one unanswered need."""
+    from enterprisemind.generation.prompts import LATEST_ANSWER_PROMPT_VERSION as version
+
+    def draft(*claims: tuple[str, str]) -> str:
+        needs = []
+        for number, (quote, text) in enumerate(claims, start=1):
+            needs.append({"need": f"need {number}", "claims": [{"evidence": [{"label": "E1", "quote": quote}],
+                                                                "text": text}]})
+        return json.dumps({"needs": needs})
+
+    password = draft((PASSWORD_TEXT, "Passwords need at least 14 characters."))
+    partial_data = json.loads(password)
+    partial_data["needs"].append({"need": "password expiry", "claims": []})
+    partial = json.dumps(partial_data)
+    questions = ("What is the password length?", "What are the password rules?")
+    provider = ScriptedGenerationProvider(answers=[password, partial],
+                                          alone_rewrites=[understanding_json(questions=questions)] * 2)
+    settings = MemorySettings()
+    answering = AnsweringPipeline(RecordingRetriever(), provider, generation_settings(),
+                                  AnsweringSettings(prompt_version=version))
+    store = ConversationMemoryStore(settings)
+    conversation = ConversationPipeline(answering, IntentRouter(provider, settings, REWRITE_BUDGET), store, settings)
+    session_id = store.create_session()
+    from contextlib import nullcontext
+    monkeypatch.setattr(answering, "pin_index", lambda: nullcontext(None))
+    result = conversation.ask(session_id, "Password length and rules?")
+    assert [answer.status for answer in result.sub_answers] == ["answered", "partially_answered"]
+    assert result.status == "partially_answered"
+    assert "Topics not covered in this answer:" in result.message
+    assert "expire every 30" not in result.message and "[Q2:E1]" in result.message
+    assert all("expire" not in turn.answer_text for turn in store.history(session_id))

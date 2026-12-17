@@ -1,14 +1,13 @@
 """Offline memory store and memory settings contracts (routing tests live in test_router.py)."""
 
-import json
-
 import pydantic
 import pytest
 
 from enterprisemind.core.config import MemorySettings, load_memory_settings
 from enterprisemind.generation.models import AnswerResult, Claim, Support
 from enterprisemind.memory.models import ConversationTurn
-from enterprisemind.memory.store import INSUFFICIENT_HISTORY_NOTE, ConversationMemoryStore, UnknownSessionError
+from enterprisemind.memory.store import (INSUFFICIENT_HISTORY_NOTE, UNANSWERED_NOTES, ConversationMemoryStore,
+                                         UnknownSessionError)
 from fakes import ROOT
 
 
@@ -32,20 +31,13 @@ def commit(store: ConversationMemoryStore, session_id: str, question: str = "Wha
 
 def test_memory_settings_from_config_and_validation() -> None:
     settings = load_memory_settings(ROOT / "config.yaml")
-    assert settings == MemorySettings(initial_history_turns=3, max_history_turns=10, max_history_expansions=1,
-                                      max_history_bytes=8000, max_question_bytes=2000, rewrite_enabled=True,
+    assert settings == MemorySettings(max_history_turns=10, max_history_bytes=8000, max_question_bytes=2000, rewrite_enabled=True,
                                       persistence="in_memory", max_sessions=100)
     for invalid in ({"max_history_turns": 0}, {"max_history_bytes": 3000}, {"persistence": "redis"},
                     {"rewrite_enabled": "yes"}, {"max_sessions": 0}, {"unknown": 1},
-                    {"max_history_expansions": 2}, {"initial_history_turns": 11},
-                    {"history_window_turns": 5, "max_history_turns": 5}):
+                    {"semantic_history_top_k": 2}, {"history_window_turns": 5}):
         with pytest.raises(ValueError):
             MemorySettings(**invalid)
-
-
-def test_legacy_history_window_setting_still_loads_as_max_history_turns() -> None:
-    settings = MemorySettings(history_window_turns=5, max_history_bytes=4000)
-    assert settings.max_history_turns == 5 and settings.initial_history_turns == 3
 
 
 def test_sessions_are_isolated_and_reset_clears_only_one() -> None:
@@ -79,7 +71,7 @@ def test_history_snapshots_are_defensive_copies() -> None:
 
 
 def test_turn_window_keeps_most_recent_complete_turns() -> None:
-    store = ConversationMemoryStore(MemorySettings(initial_history_turns=2, max_history_turns=2))
+    store = ConversationMemoryStore(MemorySettings(max_history_turns=2))
     session_id = store.create_session()
     for number in range(1, 5):
         commit(store, session_id, f"Question {number}?")
@@ -158,3 +150,38 @@ def test_session_count_is_bounded_by_releasing_least_recently_used() -> None:
     store.history(newest)
     with pytest.raises(UnknownSessionError):
         store.history(recent)
+
+
+def unanswered(store: ConversationMemoryStore, session_id: str, status: str, question: str = "Which ones?"):
+    return store.commit_unanswered(store.snapshot(session_id), original_question=question,
+                                   standalone_question=question, rewrite_outcome="not_needed", status=status,
+                                   retrieval_mode="hybrid")
+
+
+def test_unanswered_turns_use_fixed_notes_and_never_an_answer_status() -> None:
+    store = ConversationMemoryStore(MemorySettings())
+    session_id = store.create_session()
+    for status in ("answered", "partially_answered", "insufficient_evidence"):
+        with pytest.raises(ValueError):
+            unanswered(store, session_id, status)
+    listed = unanswered(store, session_id, "direct_response", "What policies do you have?")
+    failed = unanswered(store, session_id, "not_answered")
+    assert listed.answer_text == UNANSWERED_NOTES["direct_response"] and listed.generation_id is None
+    assert failed.answer_text == UNANSWERED_NOTES["not_answered"] and failed.turn_index == 2
+
+
+def test_unanswered_turns_respect_bounds_isolation_and_resets() -> None:
+    settings = MemorySettings()
+    store = ConversationMemoryStore(settings)
+    first, second = store.create_session(), store.create_session()
+    for index in range(settings.max_history_turns + 3):
+        unanswered(store, first, "not_answered", f"Question {index}")
+    history = store.history(first)
+    assert len(history) == settings.max_history_turns and history[-1].original_question.endswith(
+        str(settings.max_history_turns + 2))
+    assert [turn.turn_index for turn in history] == sorted({turn.turn_index for turn in history})
+    assert store.history(second) == ()
+    stale = store.snapshot(second)
+    store.reset(second)
+    assert store.commit_unanswered(stale, original_question="q", standalone_question="q", rewrite_outcome="not_needed",
+                                   status="not_answered", retrieval_mode="hybrid") is None

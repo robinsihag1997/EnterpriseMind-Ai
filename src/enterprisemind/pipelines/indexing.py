@@ -1,14 +1,14 @@
-"""Versioned-generation indexing: plan, embed via cache, build, validate, publish.
+"""Build a new index generation and publish it only after it has been checked.
 
-Writer flow (under :class:`WriterLock`), as implemented by :func:`build_index`:
-  1. mark crashed builds failed, retaining their staging collections
-  2. resolve the active generation (pointer -> generation -> manifest)
-  3. capture sources and plan a candidate with the Module 2 planner
-  4. short-circuit when candidate manifest and embedding fingerprint are unchanged
-  5. resolve vectors through the persistent cache; embed only misses
-  6. build a brand-new Chroma collection and validate it completely
-  7. recheck the source snapshot, then switch the pointer in one SQLite transaction
-Any failure before step 7 commits leaves the previous active generation untouched.
+Steps of ``build_index`` (only one writer at a time, see ``storage/locking.py``):
+
+1. Mark builds left over from a crash as failed (their collections are kept, not deleted).
+2. Read the live generation and plan the changes (new, modified, unchanged, deleted files).
+3. Stop early when nothing changed and the embedding model is the same.
+4. Reuse cached embeddings by content hash; embed only text that is not cached yet.
+5. Write all chunks into a brand-new Chroma collection and check it against the plan.
+6. Refuse to publish if a source file changed while the build was running.
+7. Publish by switching the SQLite active pointer. If anything fails, the old index stays live.
 """
 
 from __future__ import annotations
@@ -16,27 +16,23 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 import logging
-import sqlite3
 import time
 from typing import Literal
 
-from chromadb.api import ClientAPI
-from chromadb.api.models.Collection import Collection
-from chromadb.errors import ChromaError, NotFoundError
 from pydantic import BaseModel, ConfigDict, Field
 
 from enterprisemind.core.config import IndexSettings
-from enterprisemind.embeddings.base import EmbeddingIdentity, EmbeddingProvider, embed_unique_texts, validate_vectors
-from enterprisemind.ingestion.discovery import capture_document_snapshot
+from enterprisemind.embeddings.base import EmbeddingIdentity, EmbeddingProvider, embed_unique_texts
+from enterprisemind.ingestion.documents.discovery import capture_document_snapshot
 from enterprisemind.ingestion.models import CorpusSnapshot, IngestionPlan, Manifest
-from enterprisemind.ingestion.planner import plan_ingestion
-from enterprisemind.storage.embedding_cache import EmbeddingCache
+from enterprisemind.ingestion.processing.planner import plan_ingestion
+from enterprisemind.storage.metadata.embedding_cache import EmbeddingCache
 from enterprisemind.storage.locking import WriterLock
-from enterprisemind.storage.registry import (ActiveGeneration, GenerationRecord, GenerationRegistry,
+from enterprisemind.storage.metadata.registry import (ActiveGeneration, GenerationRegistry,
                                              manifest_digest, new_generation_id)
-from enterprisemind.storage.sqlite_utils import StorageError
-from enterprisemind.storage.vector_store import (QueryHit, build_collection, collection_name, open_client,
-                                                 semantic_query, validate_collection, verify_collection_summary)
+from enterprisemind.storage.metadata.sqlite_utils import StorageError
+from enterprisemind.storage.vector.vector_store import build_collection, collection_name, open_client, validate_collection
+from enterprisemind.storage.vector.index_reader import open_verified_collection
 
 logger = logging.getLogger(__name__)
 SnapshotFunction = Callable[[], CorpusSnapshot]
@@ -44,14 +40,6 @@ SnapshotFunction = Callable[[], CorpusSnapshot]
 
 class IndexingError(RuntimeError):
     """Indexing refused or failed; the previous active generation remains active."""
-
-
-class NoActiveIndexError(StorageError):
-    """No generation has been published for this corpus yet."""
-
-
-class IncompatibleEmbeddingError(StorageError):
-    """Query embeddings would not be comparable with the active generation's vectors."""
 
 
 class IndexBuildReport(BaseModel):
@@ -180,7 +168,7 @@ def _is_unchanged(active: ActiveGeneration | None, candidate_sha: str, identity:
 
 def _resolve_vectors(cache: EmbeddingCache, provider: EmbeddingProvider, identity: EmbeddingIdentity,
                      texts_by_hash: dict[str, str]) -> ResolvedVectors:
-    """Reuse compatible cached vectors and embed (then cache) only the misses."""
+    """Get one vector per unique chunk text: reuse cached vectors, embed and cache only the misses."""
     lookup = cache.lookup(texts_by_hash, identity)
     missing_texts = [texts_by_hash[content_hash] for content_hash in lookup.misses]
     new_vectors = dict(zip(lookup.misses, embed_unique_texts(provider, missing_texts)))
@@ -226,7 +214,7 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
         try:
             client = open_client(storage.chroma_path)
 
-            # 1-2. Record crashed builds and resolve the generation readers currently see.
+            # 1. Mark builds left by a crash as failed, then find the generation users see now.
             abandoned_ids = _retain_abandoned_builds(registry, corpus_id)
             identity = provider.identity
             requests_before = provider.request_count
@@ -236,7 +224,7 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
             report_fields["previous_generation_id"] = expected_active
             report_fields["abandoned_builds"] = abandoned_ids
 
-            # 3. Capture and plan the candidate.
+            # 2. Read the source files once and plan the changes.
             tick = time.perf_counter()
             snapshot = snapshot_function()
             previous_manifest = active.manifest if active else None
@@ -255,11 +243,11 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
                                         reason="empty corpus: refusing to publish an empty generation",
                                         timings_seconds=timings, **report_fields)
 
-            # 4. Unchanged short-circuit: identical manifest and embedding identity, verified storage.
+            # 3. Stop early if nothing changed (same documents, same embedding model, collection intact).
             candidate_sha = manifest_digest(candidate.model_dump_json())
             if _is_unchanged(active, candidate_sha, identity):
                 try:
-                    _open_verified_collection(client, active)
+                    open_verified_collection(client, active)
                 except StorageError as error:
                     repaired = f"active collection unusable, rebuilding: {error}"
                 else:
@@ -268,7 +256,7 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
                                             embedding_requests=provider.request_count - requests_before,
                                             timings_seconds=timings, **report_fields)
 
-            # Record the staging build before touching Chroma, so a crash leaves a trace.
+            # Record the new build before touching Chroma, so a crash leaves a visible record.
             generation_id = new_generation_id()
             name = collection_name(storage.collection_prefix, generation_id)
             registry.create_building(corpus_id=corpus_id, collection_name=name, generation_id=generation_id,
@@ -276,12 +264,12 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
                                      embedding_identity_json=identity.model_dump_json(),
                                      processing_fingerprint=candidate.processing_fingerprint)
             try:
-                # 5. Resolve vectors through the compatible cache; embed only misses.
+                # 4. Reuse cached vectors for known text; embed (and cache) only new text.
                 tick = time.perf_counter()
                 resolved = _resolve_vectors(cache, provider, identity, texts_by_hash)
                 timings["embed"] = time.perf_counter() - tick
 
-                # 6. Build and fully validate a separate replacement collection.
+                # 5. Write a brand-new collection and check it against the plan.
                 tick = time.perf_counter()
                 metadata = _collection_metadata(generation_id, corpus_id, identity.fingerprint, candidate_sha,
                                                 identity.dimensions)
@@ -290,7 +278,7 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
                                     collection_metadata=metadata)
                 timings["build_validate"] = time.perf_counter() - tick
 
-                # 7. Recheck sources, record readiness and switch the pointer atomically.
+                # 6-7. Make sure no file changed meanwhile, then publish in one SQLite transaction.
                 _ensure_sources_unchanged(snapshot_function, snapshot)
                 registry.mark_ready(generation_id, manifest=candidate, unique_content_count=len(texts_by_hash))
                 registry.publish(generation_id, corpus_id=corpus_id, expected_active=expected_active)
@@ -315,136 +303,3 @@ def build_index(settings: IndexSettings, provider: EmbeddingProvider, *,
         finally:
             cache.close()
             registry.close()
-
-
-def _open_verified_collection(client: ClientAPI, active: ActiveGeneration) -> Collection:
-    """Open the active generation's collection and check it matches the registry record."""
-    record = active.record
-    try:
-        collection = client.get_collection(record.collection_name)
-    except NotFoundError as error:
-        raise StorageError(f"Active collection {record.collection_name} is missing") from error
-    expected_metadata = {
-        "generation_id": record.generation_id,
-        "corpus_id": record.corpus_id,
-        "embedding_fingerprint": record.embedding_fingerprint,
-        "manifest_sha256": record.manifest_sha256 or "",
-    }
-    verify_collection_summary(collection, occurrence_count=record.occurrence_count or 0,
-                              collection_metadata=expected_metadata)
-    return collection
-
-
-class PinnedIndex(BaseModel):
-    """A reader's generation, resolved once; later pointer switches do not affect it."""
-
-    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
-    active: ActiveGeneration
-    collection: Collection
-
-
-def open_active_index(settings: IndexSettings) -> PinnedIndex:
-    """Resolve and pin the active generation, verifying its collection exists and matches."""
-    storage = settings.storage
-    if not storage.metadata_db.exists():
-        raise NoActiveIndexError("No index metadata found; run ingestion with --publish first")
-    # Reader path only: expected SQLite/Chroma failures become StorageError so callers
-    # can report an operational error. The writer keeps its own repair handling.
-    try:
-        registry = GenerationRegistry(storage.metadata_db)
-        try:
-            active = registry.resolve_active(settings.ingestion.corpus_id)
-        finally:
-            registry.close()
-    except sqlite3.Error as error:
-        raise StorageError(f"Cannot read the generation registry: {type(error).__name__}: {error}") from error
-    if active is None:
-        raise NoActiveIndexError("No published generation exists; run ingestion with --publish first")
-    if not storage.chroma_path.exists():
-        raise StorageError("Active generation's Chroma storage directory is missing")
-    try:
-        collection = _open_verified_collection(open_client(storage.chroma_path), active)
-    except ChromaError as error:
-        raise StorageError(f"Cannot open the active Chroma collection: {type(error).__name__}: {error}") from error
-    return PinnedIndex(active=active, collection=collection)
-
-
-def query_active_index(settings: IndexSettings, provider: EmbeddingProvider, text: str,
-                       *, top_k: int = 3, pinned: PinnedIndex | None = None) -> tuple[PinnedIndex, list[QueryHit]]:
-    """Minimal semantic query; refuses an embedding identity different from the generation's."""
-    if pinned is None:
-        pinned = open_active_index(settings)
-    if provider.identity.fingerprint != pinned.active.record.embedding_fingerprint:
-        raise IncompatibleEmbeddingError(
-            "Query embedding identity differs from the active generation; republish with the current model")
-    query_vector = provider.embed_query(text)
-    validated = validate_vectors([query_vector], expected_count=1, dimensions=provider.identity.dimensions)
-    return pinned, semantic_query(pinned.collection, validated[0], top_k=top_k)
-
-
-def _generation_summary(record: GenerationRecord, active_id: str | None,
-                        collection_names: list[str]) -> dict[str, object]:
-    return {
-        "generation_id": record.generation_id,
-        "status": record.status,
-        "active": record.generation_id == active_id,
-        "collection": record.collection_name,
-        "collection_present": record.collection_name in collection_names,
-        "documents": record.document_count,
-        "occurrences": record.occurrence_count,
-        "unique_contents": record.unique_content_count,
-        "parent": record.parent_generation_id,
-        "embedding_fingerprint": record.embedding_fingerprint[:16],
-        "published_at": record.published_at,
-        "error": record.error,
-    }
-
-
-def _cache_statistics(settings: IndexSettings) -> dict[str, int] | None:
-    if not settings.storage.embedding_cache_db.exists():
-        return None
-    cache = EmbeddingCache(settings.storage.embedding_cache_db)
-    try:
-        return cache.statistics()
-    finally:
-        cache.close()
-
-
-def inspect_index(settings: IndexSettings) -> dict[str, object]:
-    """Summarize the pointer, every generation, Chroma collections and cache size."""
-    storage = settings.storage
-    corpus_id = settings.ingestion.corpus_id
-    if not storage.metadata_db.exists():
-        return {"corpus_id": corpus_id, "active_generation_id": None, "generations": [], "note": "no index metadata"}
-    registry = GenerationRegistry(storage.metadata_db)
-    try:
-        active_id = registry.active_generation_id(corpus_id)
-        generations = registry.list_generations(corpus_id)
-    finally:
-        registry.close()
-
-    collection_names: list[str] = []
-    if storage.chroma_path.exists():
-        for collection in open_client(storage.chroma_path).list_collections():
-            collection_names.append(collection.name)
-        collection_names.sort()
-
-    # Failed staging is known retained state, distinct from untracked/crashed collections.
-    ready_collections = {record.collection_name for record in generations if record.status == "ready"}
-    failed_collections = {record.collection_name for record in generations if record.status == "failed"}
-    retained_failed = []
-    orphans = []
-    for name in collection_names:
-        if name in failed_collections:
-            retained_failed.append(name)
-        elif name not in ready_collections:
-            orphans.append(name)
-    summaries = [_generation_summary(record, active_id, collection_names) for record in generations]
-    return {
-        "corpus_id": corpus_id,
-        "active_generation_id": active_id,
-        "generations": summaries,
-        "orphan_collections": orphans,
-        "retained_failed_collections": retained_failed,
-        "embedding_cache": _cache_statistics(settings),
-    }

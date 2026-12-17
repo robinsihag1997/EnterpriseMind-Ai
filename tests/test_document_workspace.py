@@ -1,7 +1,6 @@
 """Isolated upload/publication tests; never modify the assessment corpus."""
 
 from io import BytesIO
-from pathlib import Path
 
 from docx import Document
 import pytest
@@ -10,7 +9,7 @@ from reportlab.pdfgen.canvas import Canvas
 from enterprisemind.core.config import load_index_settings, RetrievalSettings
 from enterprisemind.services.documents import DocumentWorkspace, mutable_settings, validate_upload
 from enterprisemind.retrieval.pipeline import RetrievalPipeline
-from enterprisemind.storage.registry import GenerationRegistry
+from enterprisemind.storage.metadata.registry import GenerationRegistry
 from enterprisemind.storage.locking import WriterLock, WriterBusyError
 from fakes import FakeEmbeddingProvider, ROOT
 
@@ -86,7 +85,7 @@ def test_publish_reuse_retrieval_delete_and_stale_submission(manager):
                                              {"policy.txt"}, set()), provider)
     assert second.cache_hits == 1 and second.texts_embedded == 1
     retrieval = RetrievalPipeline(manager.settings, RetrievalSettings(), provider)
-    result = retrieval.retrieve("annual leave days", "hybrid")
+    result = retrieval.retrieve_documents("annual leave days", "hybrid")
     assert result.generation_id == second.active_generation_id
     assert any("21 days" in hit.text for hit in result.hits)
     deleted = manager.publish(manager.preview((), set(), {"security.txt"}), provider)
@@ -113,7 +112,7 @@ def test_failure_preserves_generation_and_source_bytes(manager, monkeypatch, fai
     assert after.record.generation_id == before.record.generation_id
     assert manager.sources(after) == previous_sources
     provider.fail_on_call = None
-    hits = RetrievalPipeline(manager.settings, RetrievalSettings(), provider).retrieve("leave", "baseline").hits
+    hits = RetrievalPipeline(manager.settings, RetrievalSettings(), provider).retrieve_documents("leave", "baseline").hits
     assert any("17 days" in hit.text for hit in hits)
 
 

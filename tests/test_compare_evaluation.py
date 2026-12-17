@@ -1,4 +1,4 @@
-"""Module 8: comparisons refuse non-comparable runs and list changed outcomes."""
+"""Evaluation run comparisons refuse non-comparable runs and list changed outcomes."""
 
 import pytest
 

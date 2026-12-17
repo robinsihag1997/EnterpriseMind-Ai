@@ -1,4 +1,11 @@
-"""Deduplicate text, preserve every occurrence and admit whole ranked evidence groups."""
+"""Choose which retrieved passages go into the answer prompt.
+
+1. Passages with identical text are merged into one evidence item (E1, E2, ...) that keeps every
+   source, so each source can still be cited.
+2. Items are added in rank order while the prompt stays within the model's context budget and
+   the evidence size limit. A passage is added whole or not at all, never cut in the middle.
+3. After the first item that does not fit, no later item is added, so the best passages win.
+"""
 
 import json
 
@@ -6,9 +13,9 @@ from pydantic import ValidationError
 
 from enterprisemind.core.config import AnsweringSettings, GenerationSettings
 from enterprisemind.retrieval.models import RankedChunk, RetrievalResult
-from .models import (AnswerDraft, EvidenceItem, EvidenceSource, PreparedContext, RetrievedEvidence,
-                     SourceCitation)
-from .prompts import build_messages, estimated_prompt_tokens
+from enterprisemind.generation.models import EvidenceItem, EvidenceSource, PreparedContext, RetrievedEvidence, SourceCitation
+from enterprisemind.generation.prompts import (answer_schema, build_messages, calibrated_payload_tokens, estimated_prompt_tokens,
+                      longest_repair_code, prompt_evidence)
 
 
 class ContextBudgetError(ValueError):
@@ -35,6 +42,12 @@ def _evidence_source(hit: RankedChunk, generation_id: str) -> EvidenceSource:
 
 
 def _group_evidence(result: RetrievalResult) -> list[EvidenceItem]:
+    """Turn retrieved hits into labelled evidence items E1, E2, ... in ranking order.
+
+    Identical text found in several files becomes one item listing every source, so the model
+    reads it once but each citation keeps its full provenance. A chunk id that appears twice
+    with different text or metadata means corrupted provenance and raises EvidenceProvenanceError.
+    """
     groups: dict[str, EvidenceItem] = {}
     occurrences: dict[str, tuple[str, dict]] = {}
     for hit in result.hits:
@@ -61,52 +74,71 @@ def prompt_token_budget(generation: GenerationSettings, settings: AnsweringSetti
     return generation.context_window - generation.output_tokens - settings.prompt_reserve_tokens
 
 
-def _budget_method(bytes_per_token: float) -> str:
-    if bytes_per_token == 1.0:
-        return "utf8_bytes_plus_reserve"
-    return "utf8_bytes_per_token_calibrated"
+def _budget_method(settings: AnsweringSettings) -> str:
+    if settings.context_budget_mode == "calibrated_payload":
+        return "model_payload_calibrated"
+    return "utf8_bytes_plus_reserve"
+
+
+def _evidence_bytes(evidence: list[EvidenceItem], settings: AnsweringSettings) -> int:
+    """Evidence size for the independent safety limit ``max_evidence_bytes``.
+
+    Calibrated mode measures the evidence as sent to the model. The original mode also
+    counts provenance that stays in the application.
+    """
+    if settings.context_budget_mode == "calibrated_payload":
+        counted = prompt_evidence(evidence)
+    else:
+        counted = [item.model_dump(mode="json") for item in evidence]
+    return len(json.dumps(counted, ensure_ascii=False).encode("utf-8"))
+
+
+def _estimate_prompt(question: str, evidence: list[EvidenceItem], settings: AnsweringSettings) -> int:
+    """Estimate the larger repair prompt, so a repair never needs a smaller context."""
+    version = settings.prompt_version
+    messages = build_messages(question, evidence, repair=True, version=version, repair_code=longest_repair_code())
+    if settings.context_budget_mode == "calibrated_payload":
+        return calibrated_payload_tokens(messages, letters_per_token=settings.calibrated_letters_per_token)
+    return estimated_prompt_tokens(messages, answer_schema(version))
 
 
 def prepare_context(result: RetrievalResult, generation: GenerationSettings,
                     settings: AnsweringSettings) -> PreparedContext:
     """Budget the larger repair prompt up front; never truncate a question or chunk."""
-    schema = AnswerDraft.model_json_schema()
     available = prompt_token_budget(generation, settings)
-    version = settings.prompt_version
-    ratio = settings.estimate_bytes_per_token
-    base_messages = build_messages(result.question, [], repair=True, version=version)
-    base = estimated_prompt_tokens(base_messages, schema, bytes_per_token=ratio)
+    base = _estimate_prompt(result.question, [], settings)
     if base > available:
         raise ContextBudgetError("Question and fixed prompt exceed context budget; shorten the question")
     selected: list[EvidenceItem] = []
     omitted = []
     estimated = base
-    exhausted = False
-    for group in _group_evidence(result):
-        candidate = selected + [group]
-        evidence_bytes = len(json.dumps([item.model_dump(mode="json") for item in candidate],
-                                       ensure_ascii=False).encode("utf-8"))
-        messages = build_messages(result.question, candidate, repair=True, version=version)
-        prompt_tokens = estimated_prompt_tokens(messages, schema, bytes_per_token=ratio)
-        if exhausted or evidence_bytes > settings.max_evidence_bytes or prompt_tokens > available:
-            exhausted = True
-            omitted.extend(source.chunk_id for source in group.sources)
+    budget_reached = False
+    # Admit passages in rank order; after the first one that does not fit, admit nothing more.
+    for evidence_item in _group_evidence(result):
+        proposed = selected + [evidence_item]
+        evidence_bytes = _evidence_bytes(proposed, settings)
+        prompt_tokens = _estimate_prompt(result.question, proposed, settings)
+        if budget_reached or evidence_bytes > settings.max_evidence_bytes or prompt_tokens > available:
+            budget_reached = True
+            for source in evidence_item.sources:
+                omitted.append(source.chunk_id)
         else:
-            selected.append(group)
+            selected.append(evidence_item)
             estimated = prompt_tokens
     if result.hits and not selected:
         raise ContextBudgetError("No complete retrieved evidence group fits the context budget")
     return PreparedContext(generation_id=result.generation_id, evidence=selected,
                            omitted_chunk_ids=omitted, estimated_prompt_tokens=estimated,
-                           budget_method=_budget_method(ratio))
+                           budget_method=_budget_method(settings),
+                           evidence_bytes=_evidence_bytes(selected, settings))
 
 
 def describe_retrieved_evidence(result: RetrievalResult, context: PreparedContext | None,
                                 citations: list[SourceCitation]) -> list[RetrievedEvidence]:
-    """One entry per distinct final retrieved occurrence, in retrieval order (M5-06).
+    """One entry per retrieved passage, in retrieval order, for diagnostics and evaluation.
 
-    ``context`` is None when budgeting failed: every entry is then ``not_prepared``.
-    Ranking is not changed; earlier stage scores are copied from the hit.
+    ``context`` is None when preparing the context failed; every entry is then ``not_prepared``.
+    The ranking is not changed; each passage's scores from earlier steps are copied as they are.
     """
     labels: dict[str, str] = {}
     if context is not None:

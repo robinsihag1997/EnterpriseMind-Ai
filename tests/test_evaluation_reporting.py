@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from enterprisemind.evaluation.manifest import canonical_sha256, code_fingerprints, freeze_fingerprint
+from enterprisemind.evaluation.datasets.manifest import SOURCE_ROOT, canonical_sha256, code_fingerprints, freeze_fingerprint
 from enterprisemind.evaluation.reporting import (RunExistsError, append_jsonl, read_jsonl, render_comparison,
                                                  render_run_report, write_json)
 
@@ -48,6 +48,11 @@ def test_code_fingerprints_are_deterministic() -> None:
     assert first["assistant_code_sha256"] != first["evaluation_code_sha256"]
 
 
+def test_manifest_source_root_still_includes_runtime_after_folder_move() -> None:
+    assert (SOURCE_ROOT / "memory/router.py").is_file()
+    assert (SOURCE_ROOT / "evaluation/workflow.py").is_file()
+
+
 def aggregate(success: tuple[int, int], latency_mean: float) -> dict:
     return {"end_to_end_success": {"numerator": success[0], "denominator": success[1], "missing": 0,
                                    "value": success[0] / success[1]},
@@ -70,3 +75,5 @@ def test_run_report_is_deterministic() -> None:
     first = render_run_report("original", aggregates, manifest_value)
     assert first == render_run_report("original", aggregates, manifest_value)
     assert "1 of 30 cases per mode" in first and "100.0% (1/1)" in first
+    assert "same model as the generator" not in first
+    assert "evaluator models recorded in the run manifest" in first

@@ -1,110 +1,131 @@
-# Modules 2-8 validate ingestion, embedding, storage, retrieval, answering, memory and evaluation settings.
-# null = unresolved future setting; not required by ingestion or indexing.
+# EnterpriseMind AI settings. Every value is checked by src/enterprisemind/core/config.py before any
+# model or index is used. Secrets never go here: API keys come from environment variables (.env.example).
+# Relative paths are resolved from the folder that contains this file.
 project:
   name: EnterpriseMind AI
   config_version: 1
+chat:
+  # offline: every chat stage uses local Ollama. hybrid: chat stages may use an optional hosted model
+  # chosen in the Streamlit Settings page (needs an optional langchain-* package, see README).
+  # Override with the environment variable ENTERPRISEMIND_CHAT_MODE.
+  mode: offline
 paths:
-  documents: data/documents
-  processed: data/processed
-  indexes: data/indexes
+  documents: data/documents          # source documents to ingest (PDF, DOCX, TXT only)
+  processed: data/processed          # working folder reserved for ingestion output (git-ignored)
+  indexes: data/indexes              # Chroma collections and SQLite metadata (git-ignored)
   metadata: data/indexes/metadata.sqlite3
-  evaluation: data/evaluation
-  outputs: outputs
+  evaluation: data/evaluation        # public development dataset and split manifest
+  outputs: outputs                   # evaluation run outputs (git-ignored)
 ingestion:
   corpus_id: nexacore-documents-v1
   supported_extensions: [pdf, docx, txt]
+  # File and chunk identities; used to detect new, changed, unchanged and deleted documents.
   hash_algorithm: sha256
   chunking:
+    # Split inside each document section, never across sections, so every chunk keeps its heading.
     strategy: section_aware_recursive
     units: characters
-    size: 800
-    overlap: 100
+    size: 800       # maximum characters per chunk
+    overlap: 100    # characters repeated from the previous chunk, so a sentence is not cut off
 models:
+  # Chat model for intent classification, question understanding and answers (Offline mode).
   generation:
     provider: ollama
     base_url: http://127.0.0.1:11434
-    name: qwen2.5:7b
-    expected_digest: 845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e
-    temperature: 0.0
-    context_window: 8192
-    output_tokens: 1024
+    name: qwen2.5:14b
+    # The exact model build; a different digest is refused. Override the model with
+    # ENTERPRISEMIND_GENERATION_MODEL (its digest must then match here as well).
+    expected_digest: 7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6
+    temperature: 0.0          # deterministic decoding as far as Ollama allows
+    context_window: 8192      # tokens the model may read: prompt, evidence and answer together
+    output_tokens: 1024       # maximum tokens in one model reply
     timeout_seconds: 180
-    max_retries: 1
+    max_retries: 1            # retries for temporary connection or server errors only
     retry_backoff_seconds: 0.5
-    keep_alive: 10m
+    keep_alive: 10m           # how long Ollama keeps the model loaded after a request
   embeddings:
-    # Module 3: approved initial candidate. The installed Ollama digest is resolved at
-    # runtime and recorded in the embedding fingerprint. Set expected_digest to pin it.
+    # The installed model digest is read at runtime, stored in the embedding fingerprint and
+    # rechecked around every embedding call. expected_digest is the model that built the published
+    # index: changing the embedding model, dimensions, prefixes or preprocessing requires a new index
+    # (scripts.ingest_documents --publish). Override with ENTERPRISEMIND_EMBEDDING_MODEL.
     provider: ollama
     name: nomic-embed-text
-    base_url: null            # null = models.generation.base_url; env ENTERPRISEMIND_OLLAMA_BASE_URL overrides
-    expected_digest: null
-    expected_dimensions: 768
+    base_url: null            # null = use models.generation.base_url; ENTERPRISEMIND_OLLAMA_BASE_URL overrides
+    expected_digest: 0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f
+    expected_dimensions: 768  # length of every vector; a mismatch is refused
     timeout_seconds: 120
-    batch_size: 32
+    batch_size: 32            # chunks embedded per request
     max_retries: 2
     retry_backoff_seconds: 1.0
-    # nomic-embed-text task prefixes; part of the embedding fingerprint.
+    # nomic-embed-text expects these task prefixes; they are part of the embedding fingerprint.
     document_prefix: "search_document: "
     query_prefix: "search_query: "
     input_preprocessing_version: prefix-v1
   reranker:
+    # Cross-encoder that reads the question and each candidate passage together.
+    # It is loaded only from the local Hugging Face cache at this exact revision (see README).
+    # ENTERPRISEMIND_RERANKER_DEVICE overrides the device.
     type: cross_encoder
-    # Canonical name: the requested MiniLM-L-6-v2 URL redirects to this repository.
     name: cross-encoder/ms-marco-MiniLM-L6-v2
     revision: 233902d25c440f23af6f7d6e94d2946bac0bee0a
     device: cpu
     batch_size: 16
-    max_length: 512
+    max_length: 512           # tokens per question + passage pair
 storage:
-  vector_backend: chroma
-  metadata_backend: sqlite
-  # Module 3: one Chroma collection per generation; a SQLite active pointer publishes it.
+  vector_backend: chroma      # vectors: one new Chroma collection per index build ("generation")
+  metadata_backend: sqlite    # metadata: which generation is live, plus the embedding cache
+  # A build is written to its own collection and validated; only then does one SQLite transaction
+  # switch the active pointer. A failed build therefore never replaces the working index.
   publication_strategy: versioned_generation_pointer
+  # Embeddings keyed by chunk text hash + embedding fingerprint, so unchanged text is not re-embedded.
   embedding_cache: data/indexes/embedding_cache.sqlite3
   chroma_path: data/indexes/chroma
-  writer_lock: data/indexes/writer.lock
+  writer_lock: data/indexes/writer.lock   # only one index build may run at a time
   collection_prefix: emind
 retrieval:
-  # Initial defaults, not evaluated optimal values.
+  # Merge the semantic and keyword rankings with Reciprocal Rank Fusion.
   fusion: rrf
-  semantic_top_k: 10
-  keyword_top_k: 10
-  rrf_constant: 60
-  rerank_candidates: 15
-  final_context_chunks: 5
+  semantic_top_k: 10          # candidates from vector (meaning) search
+  keyword_top_k: 10           # candidates from BM25 keyword search
+  rrf_constant: 60            # each list adds 1 / (60 + rank); a larger value flattens rank differences
+  rerank_candidates: 15       # fused candidates scored by the cross-encoder
+  final_context_chunks: 5     # most passages offered to the answer model
+  lexical:
+    # BM25 word normalization: lower-case, remove stop words, Snowball stemming ("approvals" -> "approv").
+    normalization: english_snowball_v1
 answering:
-  max_evidence_bytes: 5000
-  prompt_reserve_tokens: 512
-  repair_attempts: 1
-  # Module 8: generation prompt version (v3 = original Module 5-7 prompt; see generation/prompts.py).
-  # v4 selected on the development split only (docs/evaluation/EXPERIMENT_LOG.md); proposed for freeze.
-  prompt_version: grounded-single-turn-v4
-  # Module 8: UTF-8 bytes per estimated prompt token. 1.0 = original conservative proxy;
-  # at most 4.0, below the smallest measured real ratio (5.41), so it still over-estimates.
-  estimate_bytes_per_token: 1.0
+  max_evidence_bytes: 5000    # upper limit on passage text placed in one answer prompt
+  prompt_reserve_tokens: 512  # tokens kept free for instructions and safety margin
+  repair_attempts: 1          # one retry with a short reason when an answer fails validation
+  # Active answer prompt. Older versions (v3-v9) stay selectable to reproduce documented
+  # evaluations; their history is in docs/EVALUATION.md.
+  prompt_version: grounded-single-turn-v10
+  # conservative_bytes counts one token per UTF-8 byte of the whole request (safe default).
+  # calibrated_payload estimates tokens from the text actually sent, using the ratio below.
+  context_budget_mode: conservative_bytes
+  calibrated_letters_per_token: 3.0   # calibrated mode only; digits, punctuation and non-ASCII count 1 per byte
+  # Reject reliably detected number, date, unit and negation errors (uses the repair attempt).
+  consistency_checks: true
 memory:
-  # Process-local history, lost on restart. Initial design values, not evaluated optima.
+  # Conversation history lives in server memory only and is lost on restart.
   persistence: in_memory
-  initial_history_turns: 3    # turns the intent router sees first
-  max_history_turns: 10       # turns retained; the router may request these once
-  semantic_history_top_k: 2   # older RAM turns ranked by cosine, alongside recent turns
-  max_history_expansions: 1   # at most one history expansion (second routing call) per request
-  max_standalone_questions: 3 # never truncate additional requests; clarify or retain the original
+  max_history_turns: 10       # maximum retained; the newest that fit the prompt budget are used
+  max_standalone_questions: 3 # a message may become at most three search questions
   max_history_bytes: 8000     # UTF-8 bytes of stored questions/answers per session
-  max_question_bytes: 2000
+  max_question_bytes: 2000    # longest accepted user message
   rewrite_enabled: true       # false: no routing call; every question is answered as typed
   max_sessions: 100           # least recently used session is released beyond this
 guardrails:
+  # Reserved; not read by the application (null = no setting).
   evidence_policy: null
   citation_policy: null
 evaluation:
-  # Module 8. Evaluation-only settings; the assistant never reads them.
+  # Used only by scripts.evaluate; the assistant never reads these settings.
   modes: [baseline, hybrid, reranked]
-  retrieval_cutoffs: [5, 10]
+  retrieval_cutoffs: [5, 10]  # Recall@K and similar metrics are reported at these K values
   output_dir: outputs/evaluation
   judge:
-    # Same local model as generation (no new download). Self-evaluation bias is recorded.
+    # Separate rubric judge (qwen2.5:7b), pinned by digest. Scoring cannot run without it.
     provider: ollama
     name: qwen2.5:7b
     base_url: http://127.0.0.1:11434
@@ -117,14 +138,15 @@ evaluation:
     retry_backoff_seconds: 0.5
     keep_alive: 10m
   ragas:
-    # Separate environment (.venv-eval, requirements-eval.txt); scores read exported JSONL.
+    # RAGAS runs in its own environment (.venv-eval from requirements-eval.txt) and scores exported JSONL.
     python: .venv-eval/Scripts/python.exe
     version: 0.4.4
     metrics: [faithfulness, answer_relevancy, context_precision_with_reference, context_recall]
-  thresholds: null            # no numeric acceptance target has been approved
+  thresholds: null            # null = no numeric pass/fail target is defined
 logging:
-  level: INFO
+  level: INFO                 # logs hold request IDs, codes and timings, never question or document text
 dashboard:
+  # Upload limits on the Knowledge Base page.
   max_file_mb: 10
   max_batch_mb: 30
   max_files: 10

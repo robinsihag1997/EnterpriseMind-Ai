@@ -11,7 +11,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from enterprisemind.core.config import load_index_settings
-from enterprisemind.pipelines.indexing import inspect_index
+from enterprisemind.storage.vector.index_reader import inspect_index
 from enterprisemind.services.factory import build_application_services
 from enterprisemind.ui.state import STATE_KEY
 import ui_fakes

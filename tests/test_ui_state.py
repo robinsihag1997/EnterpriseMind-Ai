@@ -1,4 +1,4 @@
-"""Offline Module 7 per-browser state and presentation-data tests (no Streamlit runtime)."""
+"""Offline per-browser state and presentation-data tests (no Streamlit runtime)."""
 
 from pathlib import Path
 import threading
@@ -9,7 +9,7 @@ from enterprisemind.core.config import MemorySettings
 from enterprisemind.generation.models import EvidenceSource, SourceCitation
 from enterprisemind.memory.store import UnknownSessionError
 from enterprisemind.pipelines.indexing import build_index
-from enterprisemind.ui.diagnostics import (NOT_REPORTED, citation_details, citation_title, diagnostic_rows,
+from enterprisemind.ui.components.diagnostics import (NOT_REPORTED, citation_details, citation_title, diagnostic_rows,
                                           error_category, escape_markdown, format_seconds,
                                           read_knowledge_base_status,
                                           retrieved_rows)
@@ -44,7 +44,7 @@ def test_question_runs_once_and_result_keeps_its_own_citations(tmp_path: Path) -
     exchange = ask(services, conversation, "What is the minimum password length?", "hybrid")
     assert exchange is not None and conversation.exchanges == [exchange]
     assert retriever.calls == [("What is the minimum password length?", "hybrid")]
-    assert len(provider.calls_for("RouterDraft")) == 1 and len(provider.calls_for("AnswerDraft")) == 1
+    assert [title for title, _ in provider.calls] == ["IntentDraft", "UnderstandingDraft", "AnswerDraft"]
     assert exchange.ui_elapsed_seconds >= 0
     citation = exchange.result.answer.citations[0]
     assert citation.source.generation_id == "generation-1" and citation.label == "E1"
@@ -64,7 +64,7 @@ def test_reset_clears_only_this_browser_conversation_and_memory(tmp_path: Path) 
 
 
 def test_stale_result_after_reset_is_not_appended(tmp_path: Path) -> None:
-    """M6-10: a request that finishes after its conversation was reset is discarded."""
+    """A request that finishes after its conversation was reset is discarded."""
     services, _, _ = make_services(tmp_path, answers=[answer_json()])
     conversation = new_conversation(services)
     real_ask = services.conversation.ask
@@ -104,7 +104,7 @@ def test_stale_result_from_another_thread_after_replacement_is_not_appended(tmp_
 
 
 def test_evicted_session_starts_fresh_with_notice_and_never_reuses_id(tmp_path: Path) -> None:
-    """M6-11: an idle session released by the LRU store is replaced, not silently continued."""
+    """An idle session released by the LRU store is replaced, not silently continued."""
     services, provider, _ = make_services(tmp_path, answers=[answer_json()])
     conversation = new_conversation(services)
     ask(services, conversation, "What is the minimum password length?")
@@ -114,7 +114,7 @@ def test_evicted_session_starts_fresh_with_notice_and_never_reuses_id(tmp_path: 
     assert exchange is None and conversation.notice == EXPIRED_NOTICE
     assert conversation.exchanges == [] and conversation.session_id != old_id and conversation.revision == 1
     assert services.memory.history(conversation.session_id) == ()
-    assert len(provider.calls) == 2  # first question's routing + answer; the expired one made no call
+    assert len(provider.calls) == 3  # first question's two routing stages + answer; the expired one made no call
     with pytest.raises(UnknownSessionError):
         services.memory.history(old_id)
 
@@ -148,7 +148,7 @@ def test_invalid_or_oversized_question_sets_notice_without_any_model_call(tmp_pa
 
 def test_displayed_transcript_is_bounded_but_memory_window_is_separate(tmp_path: Path) -> None:
     total = MAX_DISPLAYED_EXCHANGES + 2
-    rewrites = [rewrite_json("unchanged", "q", "")] * (total - 1)
+    rewrites = [rewrite_json("unchanged")] * (total - 1)
     services, _, _ = make_services(tmp_path, rewrites=rewrites, answers=[answer_json()] * total)
     conversation = new_conversation(services)
     for index in range(total):
@@ -191,20 +191,19 @@ def test_diagnostics_report_actual_values_and_not_reported_for_absent_ones(tmp_p
     rows = {row["Item"]: row["Value"] for row in diagnostic_rows(exchange)}
     assert rows["Original question"] == "Is it the same for contractors?"
     assert rows["Effective standalone question"] == "What is the minimum password length for contractors?"
-    assert rows["Outcome"] == "rewritten" and rows["Model call performed"] == "yes (1 logical call)"
-    assert rows["History turns used"] == "1" and rows["Pinned index generation"] == "generation-1"
-    assert rows["Routing prompt / output (all calls)"] == "50 / 10"
+    assert rows["Outcome"] == "rewritten" and rows["Pinned index generation"] == "generation-1"
+    assert rows["Routing prompt / output (all calls)"] == "100 / 20"
     assert rows["Answer prompt / output (all attempts)"] == "100 / 40"
-    assert rows["HTTP attempts"] == "1" and "after request lock acquired" in " ".join(rows)
-    assert rows["Detected intent"] == "policy_question" and rows["History required"] == "yes"
-    assert rows["Confidence"] == "0.90 (model-reported, uncalibrated)" and rows["Relevant turn IDs"] == "1"
-    assert rows["Logical routing calls"] == "1" and rows["More history requested"] == "no"
-    assert rows["Turns supplied initially"] == "1" and rows["Turns supplied after expansion"] == "none"
+    assert "after request lock acquired" in " ".join(rows)
+    assert rows["Stage 1 classified intent"] == "knowledge_search" and rows["History required"] == "yes"
+    assert rows["Stage 2 status"] == "completed"
+    assert rows["Routing model calls"] == "2" and rows["Turns supplied to understanding"] == "1"
+    assert rows["Request ID (matches the server log)"] == exchange.result.request_id
     assert rows["Selected route"] == "grounded answering (retrieval)"
     first_rows = {row["Item"]: row["Value"] for row in diagnostic_rows(conversation.exchanges[0])}
     # The first question is routed too (intent detection) but needs no history.
-    assert first_rows["History required"] == "no" and first_rows["Turns supplied initially"] == "0"
-    assert first_rows["Routing prompt / output (all calls)"] == "50 / 10"
+    assert first_rows["History required"] == "no" and first_rows["Turns supplied to understanding"] == "0"
+    assert first_rows["Routing prompt / output (all calls)"] == "100 / 20"
 
 
 def test_retrieved_rows_keep_score_types_separate_and_rank_order(tmp_path: Path) -> None:

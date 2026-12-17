@@ -8,6 +8,7 @@ import yaml
 from scripts import module9_smoke
 
 def make_public_fixture(tmp_path: Path, monkeypatch) -> tuple[Path, str]:
+    """Build a tiny project copy with a sentinel in place of the protected held-out file."""
     root = tmp_path / "project"
     documents = root / "data/documents"
     evaluation = root / "data/evaluation"

@@ -49,5 +49,5 @@ def test_real_reset_removes_history_from_rewriting(services) -> None:
     services.memory.reset(session_id)
     after_reset = services.conversation.ask(session_id, "What about carry-forward?")
     # The router is still called (intent detection) but sees no history after the reset.
-    assert after_reset.rewrite.initial_history_turns == 0 and after_reset.rewrite.relevant_turns == []
+    assert after_reset.rewrite.history_turns_used == 0 and after_reset.rewrite.selected_history_turns == []
     assert after_reset.effective_question in (None, "What about carry-forward?"), after_reset.model_dump_json()

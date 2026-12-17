@@ -1,5 +1,5 @@
-"""Phase A review corrections: endpoints (M8-16), freeze v2 (M8-12/13), denominators (M8-14),
-rewrite metrics (M8-15) and strict JSONL handling (M8-17). Synthetic inputs only."""
+"""Evaluation safeguards: local-only endpoints, freeze fingerprint and held-out gate, planned-case
+denominators, rewrite metrics and strict JSONL handling. Synthetic inputs only."""
 
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 
-from enterprisemind.evaluation.aggregate import planned_rate
-from enterprisemind.evaluation.endpoints import (NO_PROXY_VALUE, UnsafeEndpointError, installed_model_digest,
+from enterprisemind.evaluation.metrics.aggregate import planned_rate
+from enterprisemind.evaluation.execution.endpoints import (NO_PROXY_VALUE, UnsafeEndpointError, installed_model_digest,
                                                  isolate_from_proxies, proxy_free_environment, require_loopback_url,
                                                  require_model_digest)
-from enterprisemind.evaluation.freeze import (HeldOutAuthorization, HeldOutGateError, check_held_out_gate,
+from enterprisemind.evaluation.datasets.freeze import (HeldOutAuthorization, HeldOutGateError, check_held_out_gate,
                                               freeze_fingerprint_v2, portable)
 from enterprisemind.evaluation.models import CaseReference, ExpectedEvidence
 from enterprisemind.evaluation.reporting import PartialRecordError, append_jsonl, read_jsonl_strict
-from enterprisemind.evaluation.scoring import aggregate_mode, score_case
+from enterprisemind.evaluation.metrics.scoring import aggregate_mode, score_case
 from freeze_fixtures import synthetic_runtime, write_freeze
 
 # ----------------------------------------------------------------------------- endpoints

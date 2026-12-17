@@ -1,10 +1,7 @@
-"""Single-writer coordination using the established ``filelock`` package.
+"""Allow only one index writer at a time, using the ``filelock`` package.
 
-``filelock`` takes an operating-system lock on the lock file (``msvcrt.locking`` on
-Windows, ``fcntl.flock`` on POSIX). The OS releases it when the holding process
-exits or crashes, so a stale lock file never blocks later writers.
-``fallback_to_soft=False`` refuses the file-existence fallback, which a crash
-could leave behind. Acquisition is non-blocking: a second writer fails fast.
+The operating system releases the lock automatically if the writing process crashes, so a crash
+never leaves the index locked. Readers (the chat) never take this lock.
 """
 
 from __future__ import annotations
@@ -14,7 +11,7 @@ from types import TracebackType
 
 from filelock import FileLock, Timeout
 
-from .sqlite_utils import StorageError
+from enterprisemind.storage.metadata.sqlite_utils import StorageError
 
 
 class WriterBusyError(StorageError):

@@ -1,4 +1,4 @@
-# Dataset/ingestion test tooling. CLI and tests bootstrap src; no build/install step needed yet.
+# Pytest settings. Scripts and tests add src/ to the import path, so no package install is needed.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Real-model tests are opt-in: `pytest -m requires_models` overrides this default filter.
@@ -12,3 +12,12 @@ markers = [
   "integration: storage, service or model integration checks",
   "requires_models: requires explicitly provisioned local models",
 ]
+[project]
+name = "enterprisemind-ai"
+version = "0.1.0"
+requires-python = ">=3.11,<4"
+
+[project.optional-dependencies]
+chat-openai = ["langchain-core==1.9.2", "langchain-openai==1.8.7"]
+chat-anthropic = ["langchain-core==1.9.2", "langchain-anthropic==1.9.0"]
+chat-google = ["langchain-core==1.9.2", "langchain-google-genai==4.5.4"]

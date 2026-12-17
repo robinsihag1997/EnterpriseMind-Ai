@@ -16,8 +16,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from enterprisemind.core.config import load_index_settings
-from enterprisemind.evaluation.endpoints import isolate_from_proxies
-from enterprisemind.evaluation.manifest import index_state
+from enterprisemind.evaluation.execution.endpoints import isolate_from_proxies
+from enterprisemind.evaluation.datasets.manifest import index_state
 from enterprisemind.services.factory import build_application_services
 
 def write_json(path: Path, value: object) -> None:
@@ -65,7 +65,7 @@ def run_questions(config_path: Path, work: Path) -> dict:
     question = "What is the minimum password length and is MFA mandatory?"
     with build_application_services(config_path) as services:
         for mode in ("baseline", "hybrid", "reranked"):
-            retrieval = services.answering.retrieval.retrieve(question, mode)
+            retrieval = services.answering.retrieval.retrieve_documents(question, mode)
             assert retrieval.hits and len(retrieval.hits) <= 5
             outputs[f"retrieval_{mode}"] = retrieval.model_dump()
         answer = services.answering.answer(question, "baseline")

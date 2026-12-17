@@ -13,13 +13,13 @@ from zipfile import ZipFile, BadZipFile
 
 from enterprisemind.core.config import IndexSettings, StorageSettings
 from enterprisemind.embeddings.base import EmbeddingProvider
-from enterprisemind.ingestion.discovery import excluded_name, capture_document_snapshot
-from enterprisemind.ingestion.extraction import extract_units
+from enterprisemind.ingestion.documents.discovery import excluded_name, capture_document_snapshot
+from enterprisemind.ingestion.documents.extraction import extract_units
 from enterprisemind.ingestion.models import CorpusSnapshot, FileSnapshot, IngestionPlan
-from enterprisemind.ingestion.planner import plan_ingestion
+from enterprisemind.ingestion.processing.planner import plan_ingestion
 from enterprisemind.pipelines.indexing import build_index, IndexBuildReport
 from enterprisemind.storage.locking import WriterLock
-from enterprisemind.storage.registry import ActiveGeneration, GenerationRegistry, manifest_digest
+from enterprisemind.storage.metadata.registry import ActiveGeneration, GenerationRegistry, manifest_digest
 
 
 def validate_upload(name: str, content: bytes, max_bytes: int) -> FileSnapshot:
@@ -93,6 +93,11 @@ class DocumentWorkspace:
             registry.close()
 
     def sources(self, active: ActiveGeneration | None) -> CorpusSnapshot:
+        """Read the stored source files of the published index and check their hashes.
+
+        Raises ValueError when a file is missing or changed, so an upload is never planned
+        on top of a corpus that no longer matches the published index.
+        """
         if active is None:
             return CorpusSnapshot(corpus_id=self.settings.ingestion.corpus_id)
         directory = self.settings.ingestion.documents / active.record.manifest_sha256
@@ -107,6 +112,11 @@ class DocumentWorkspace:
         return snapshot
 
     def preview(self, uploads: tuple[FileSnapshot, ...], replacements: set[str], deletions: set[str]) -> DocumentPreview:
+        """Plan the requested uploads, replacements and deletions without writing anything.
+
+        Replacing a file with different content needs explicit confirmation. Returns the
+        candidate plan and how many new chunk occurrences it would add; raises ValueError.
+        """
         active = self.active()
         snapshot = self.sources(active)
         files = {file.source_path: file for file in snapshot.files}

@@ -1,1 +1,1 @@
-"""Shared validation and configuration."""
+"""Settings loading and the shared number reader."""

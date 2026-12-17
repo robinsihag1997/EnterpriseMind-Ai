@@ -16,7 +16,7 @@ from enterprisemind.memory.store import ConversationMemoryStore
 from enterprisemind.pipelines.answering import AnsweringPipeline
 from enterprisemind.pipelines.conversation import ConversationPipeline
 from enterprisemind.services.factory import ApplicationServices
-from fakes import rewrite_json, router_json  # noqa: F401  (re-exported for UI tests)
+from fakes import intent_json, rewrite_json  # noqa: F401  (re-exported for UI tests)
 from fakes import REWRITE_BUDGET, ROOT, RecordingRetriever, ScriptedGenerationProvider, index_settings
 
 SCRIPT = Path(__file__).with_name("ui_app_script.py")
@@ -41,10 +41,10 @@ def generation_settings() -> GenerationSettings:
 
 def make_services(tmp_path: Path, *, rewrites: list | None = None, answers: list | None = None,
                   hits: list | None = None, retriever=None, memory: MemorySettings | None = None,
-                  routes: list | None = None, document_lister=None):
+                  intents: list | None = None, document_lister=None):
     """Return (services, provider, retriever). Index status reads tmp_path, so no real index is touched."""
     memory = memory if memory is not None else MemorySettings()
-    provider = ScriptedGenerationProvider(rewrites, answers, routes=routes)
+    provider = ScriptedGenerationProvider(rewrites, answers, intents=intents)
     if retriever is None:
         retriever = RecordingRetriever(hits)
         retriever.index_settings = index_settings(tmp_path, ROOT / "data/documents")

@@ -2,13 +2,13 @@
 
 import pytest
 
-from enterprisemind.evaluation.aggregate import distribution, mean_of, nearest_rank_percentile, rate
-from enterprisemind.evaluation.answer_metrics import (abstention_confusion, classify_outcome, outcome_score,
+from enterprisemind.evaluation.metrics.aggregate import distribution, mean_of, nearest_rank_percentile, rate
+from enterprisemind.evaluation.metrics.answer_metrics import (abstention_confusion, classify_outcome, outcome_score,
                                                       recheck_citation_integrity, reference_number_recall)
 from enterprisemind.evaluation.models import CaseReference, ExpectedEvidence
-from enterprisemind.evaluation.retrieval_metrics import (case_retrieval_metrics, hit_rate_at_k, precision_at_k,
+from enterprisemind.evaluation.metrics.retrieval_metrics import (case_retrieval_metrics, hit_rate_at_k, precision_at_k,
                                                          recall_at_k, reciprocal_rank_at_k, source_coverage)
-from enterprisemind.evaluation.scoring import aggregate_mode, request_tokens, score_case
+from enterprisemind.evaluation.metrics.scoring import aggregate_mode, request_tokens, score_case
 
 A = ("leave.pdf", "S1")
 B = ("travel.pdf", "S3")

@@ -1,4 +1,4 @@
-"""Module 7 reliability corrections M7-01, M7-02, M7-03 and M7-06 (offline, scripted models)."""
+"""UI reliability: request locking and reset, closed services, citation wording and unknown usage (offline, scripted models)."""
 
 from pathlib import Path
 import threading
@@ -8,7 +8,8 @@ import pytest
 from enterprisemind.generation.base import GenerationUnavailableError
 from enterprisemind.pipelines.answering import ServicesClosedError
 from enterprisemind.pipelines.conversation import StaleRequestError
-from enterprisemind.ui.diagnostics import STATUS_BADGES, diagnostic_rows
+from enterprisemind.retrieval.pipeline import QuestionValidationError
+from enterprisemind.ui.components.diagnostics import STATUS_BADGES, diagnostic_rows
 from enterprisemind.ui.state import (SERVICES_CLOSED_NOTICE, BrowserConversation, ChatExchange, ask_question,
                                      get_browser_conversation, reset_conversation)
 from ui_fakes import answer_json, make_services
@@ -32,7 +33,7 @@ def wait_until_queued(lock: threading.Lock, worker: threading.Thread) -> None:
 
 
 def test_queued_request_from_a_browser_that_reset_never_commits(tmp_path: Path) -> None:
-    """M7-01 sequence: A holds the lock, B queues, B resets, A releases, B resumes."""
+    """Sequence: A holds the lock, B queues, B resets, A releases, B resumes."""
     services, provider, retriever = make_services(tmp_path, answers=[answer_json()])
     browser_a = new_conversation(services)
     browser_b = new_conversation(services)
@@ -75,7 +76,7 @@ def test_pipeline_refuses_a_request_whose_session_was_reset_while_waiting(tmp_pa
 
 
 def test_reset_during_inference_still_discards_the_turn(tmp_path: Path) -> None:
-    """Existing M6-10 case: the request started before reset; epoch blocks commit, revision blocks display."""
+    """The request started before reset; epoch blocks commit, revision blocks display."""
     services, _, _ = make_services(tmp_path, answers=[answer_json()])
     conversation = new_conversation(services)
     real_ask = services.conversation.ask
@@ -97,7 +98,7 @@ def test_stale_validation_notice_does_not_reappear_after_reset(tmp_path: Path) -
     class RejectAfterReset:
         def ask(self, session_id: str, question: str, mode: str):
             reset_conversation(conversation, services.memory)
-            raise ValueError("Question must be a nonempty string")
+            raise QuestionValidationError("Question must be a nonempty string")
 
     assert ask_question(conversation, RejectAfterReset(), services.memory, " ", "reranked") is None
     assert conversation.notice is None
@@ -111,7 +112,7 @@ def test_validation_notice_is_shown_when_no_reset_happened(tmp_path: Path) -> No
 
 
 def test_new_request_after_close_raises_and_never_touches_providers(tmp_path: Path) -> None:
-    """M7-02: closed services refuse new requests with a typed error."""
+    """Closed services refuse new requests with a typed error."""
     services, provider, retriever = make_services(tmp_path, answers=[answer_json()])
     session_id = services.memory.create_session()
     services.close()
@@ -190,13 +191,13 @@ def test_ui_shows_a_notice_when_services_closed(tmp_path: Path) -> None:
 
 
 def test_answer_badge_does_not_claim_grounded_correctness() -> None:
-    """M7-03: citation integrity is not factual correctness."""
+    """Citation integrity is not factual correctness."""
     label, _ = STATUS_BADGES["answered"]
     assert label == "Answer with citations" and "ground" not in label.lower()
 
 
 def test_failed_generation_call_is_not_reported_as_zero_attempts(tmp_path: Path) -> None:
-    """M7-06: a call that failed before returning metadata is reported as unknown, not zero."""
+    """A call that failed before returning metadata is reported as unknown, not zero."""
     services, _, _ = make_services(tmp_path, answers=[GenerationUnavailableError("down")])
     session_id = services.memory.create_session()
     result = services.conversation.ask(session_id, "Minimum password length?")
